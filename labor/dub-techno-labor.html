@@ -93,7 +93,7 @@ button{font:inherit;color:inherit}
 .scope canvas{width:100%;height:100%;display:block}
 .grid-wrap{overflow-x:auto;overflow-y:hidden}
 .stagecol > *{flex-shrink:0}
-.seq{display:grid;grid-template-columns:64px repeat(16,minmax(20px,1fr));gap:4px;min-width:420px;align-items:center}
+.seq{display:grid;grid-template-columns:110px repeat(16,minmax(20px,1fr));gap:4px;min-width:420px;align-items:center}
 .seq .rowname{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seq button{height:var(--cell);border-radius:6px;border:1px solid var(--line);background:transparent;cursor:pointer;padding:0}
 .seq button.beat{background:var(--surface-2)}
@@ -210,35 +210,45 @@ button{font:inherit;color:inherit}
 }
 
 
-/* Handy quer: Raster füllt den Platz, darunter immer nur ein Gerät, Auswahl links (wie im Layout-Vorschlag) */
+/* Spurspalte: Lautsprecher schaltet stumm, Name wählt die Spur */
+.seq .rowname{display:flex;align-items:center;gap:2px;min-width:0}
+.seq .rowname .mute{flex:none;width:26px;height:26px;padding:3px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:6px}
+.seq .rowname .mute svg{width:100%;height:100%}
+.seq .rowname .mute .x{display:none}
+.seq .rowname .mute[aria-pressed]{background:transparent;border:0;height:26px}
+.seq .rowname.muted .mute{color:var(--bad)}
+.seq .rowname.muted .mute .x{display:inline} .seq .rowname.muted .mute .wave{display:none}
+.seq .pick{flex:1;min-width:0;height:auto;border:1px solid transparent;background:transparent;border-radius:6px;padding:3px 6px;text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seq .rowname.sel .pick,.seq .mixpick.sel{color:var(--ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.seq .rowname.muted .pick{text-decoration:line-through;text-decoration-color:var(--bad)}
+.seq button.muted{opacity:.35}
+.seq .mixpick{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:2px 4px;align-self:end}
+.seq .pick.hint{border-color:var(--hint);color:var(--hint)}
 .devpick{display:none}
+
+/* Handy quer: flaches Raster, darunter die Klangleiste der gewählten Spur */
 @media (orientation:landscape) and (max-height:500px){
   .stagecol{overflow:hidden}
-  .grid-wrap{flex:1 1 auto;min-height:0;flex-shrink:1}
-  .seq{height:100%;grid-template-rows:auto repeat(4,minmax(14px,1fr))}
+  .grid-wrap{flex:none}
+  .seq{grid-template-columns:104px repeat(16,minmax(14px,1fr));grid-template-rows:auto repeat(4,clamp(22px,8.2vh,34px));gap:3px}
   .seq button{height:auto;align-self:stretch;border-radius:5px}
-  #controls{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:stretch}
-  .devpick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-content:center}
-  .devpick button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 2px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
-  .devpick button[aria-pressed="true"]{color:var(--ink);border-color:var(--fam);box-shadow:inset 0 -2px 0 var(--fam)}
-  .devpick button.hint{border-color:var(--hint);color:var(--hint)}
-  .controls .group{display:none;padding:6px 8px 2px;border-top-width:2px}
-  .controls .group.active{display:flex;flex-wrap:nowrap;gap:0 12px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);padding-right:18px;align-items:center;overflow-x:auto;scrollbar-width:none}
-  .controls .group h3,.controls .ctl .hint-text{display:none}
-  #controls .ctl{flex:0 0 112px;min-width:0;margin-bottom:4px;gap:0 4px;padding:3px 2px}
-  .controls .ctl input[type=range]{margin:0}
-  .controls .ctl select{margin-top:2px;padding:2px 6px;font-size:12px}
-  .controls .ctl label{font-size:11.5px;white-space:nowrap}
-  .controls .ctl output{font-size:10.5px;white-space:nowrap}
-  #controls .ctl{grid-template-columns:auto auto;justify-content:space-between}
-  .controls .ctl select{width:100%;min-width:0;text-overflow:ellipsis}
-  .controls .long,.controls #div-out{display:none}
-  .controls .ctl:has(#decay){order:-1}
-  .controls .ctl:has(#decay) label{font-size:0}
-  .controls .ctl:has(#decay) label::after{content:"Länge";font-size:11.5px}
-  #controls .ctl:has(select){flex:0 0 auto}
-  .controls .check{white-space:nowrap}
-  .controls .check{flex:0 0 auto;margin-bottom:0;font-size:12px;max-width:150px;line-height:1.25}
+  .seq .rowname .mute{width:28px;height:28px}
+  .seq .pick{font-size:12.5px;padding:2px 6px}
+  #controls{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:stretch}
+  .devpick{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:6px 0 0 4px}
+  .devpick b{font-family:var(--f-display);font-size:15px}
+  .devpick .subs{flex-direction:column;border-radius:10px;padding:3px;gap:2px}
+  .devpick .subs button{padding:3px 6px;font-size:11.5px;border-radius:7px}
+  .devpick .subs button.hint{color:var(--hint);box-shadow:inset 0 0 0 1px var(--hint)}
+  .controls .group{display:none;padding:8px 12px;border-top-width:2px}
+  .controls .group.active{display:flex;flex-wrap:nowrap;gap:0 18px;align-items:center;overflow-x:auto;scrollbar-width:none;align-self:start;min-height:64px}
+  .controls .group h3,.controls .ctl .hint-text,.controls .long,.controls #div-out{display:none}
+  #controls .ctl{flex:1 1 0;min-width:110px;max-width:240px;margin-bottom:0;gap:2px 6px;padding:4px 4px;grid-template-columns:auto auto;justify-content:space-between}
+  .controls .ctl label{font-size:12.5px;white-space:nowrap}
+  .controls .ctl output{font-size:11px;white-space:nowrap}
+  .controls .ctl input[type=range]{margin:6px 0 0;height:22px}
+  .controls .ctl select{width:100%;min-width:0;margin-top:4px;padding:4px 6px;font-size:12px}
+  .controls .check{flex:0 0 auto;margin-bottom:0;font-size:12.5px;white-space:nowrap}
   .controls .toggles{flex:0 0 auto;flex-wrap:nowrap;gap:4px;margin-bottom:0}
 }
 
@@ -300,15 +310,14 @@ button{font:inherit;color:inherit}
   .coach .chead{padding-right:44px}
   .transport .scope,.transport .bpm,.transport #reset-song,.transport #fullscreen{display:none}
   .taskbar{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
-  .taskbar .tk{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.25;border-left:3px solid var(--accent);padding-left:8px}
+  .taskbar .tk{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.3;border-left:3px solid var(--accent);padding-left:10px}
   .taskbar .tk b{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);font-weight:500;white-space:nowrap}
   .taskbar .tk span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .taskbar.tip .tk{border-left-color:var(--hint)} .taskbar.tip .tk span{color:var(--hint)}
   .taskbar.ok .tk{border-left-color:var(--good)} .taskbar.ok .tk span{color:var(--good)}
   .taskbar .btn{padding:4px 10px;font-size:12px;flex:none}
-  .controls .group.only-phone.active{display:flex}
-  .controls .group.only-phone .bpm input{width:120px}
-  .controls .group.only-phone .bpm .label{display:inline}
+  #tempo-dev .bpm input{width:120px}
+  #tempo-dev .bpm .label{display:inline}
   .hear-go2{display:flex;justify-content:flex-end}
   .app[data-mode="hear"] .coach{display:none}
   .app[data-mode="hear"] .hear{grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr)}
@@ -419,20 +428,23 @@ button{font:inherit;color:inherit}
       </div>
       <div class="grid-wrap"><div class="seq" id="seq" aria-label="Pattern-Raster, 16 Sechzehntel"></div></div>
       <p class="countguide">Mitzählen: <b>1 + 2 + 3 + 4 +</b>. Die Zahlen sind die <b>Schläge</b>, das <b>+</b> ist das „und“ dazwischen (der <b>Off-Beat</b>), die Punkte sind Sechzehntel.</p>
+      <!-- Klangleiste: zeigt die Regler der gewählten Spur (Handy) bzw. alle Geräte (großer Bildschirm) -->
       <div class="controls" id="controls">
-        <div class="devpick" id="devpick" role="group" aria-label="Gerät wählen"></div>
-        <div class="group" data-fam="src">
-          <h3>Spuren</h3>
-          <div class="toggles" id="toggles"></div>
-          <div class="ctl"><label for="decay">Akkord-Länge</label><output id="decay-out"></output><input type="range" id="decay" min="0.06" max="0.6" step="0.01"><span class="hint-text">Kurz und gestochen klingt am typischsten.</span></div>
-        </div>
-        <div class="group" data-fam="filter">
-          <h3>Filter</h3>
-          <div class="ctl"><label for="cutoff">Cutoff</label><output id="cutoff-out"></output><input type="range" id="cutoff" min="0" max="1" step="0.001"><span class="hint-text">Links dumpf, rechts hell.</span></div>
+        <div class="devpick" id="devpick" role="group" aria-label="Gewählte Spur"></div>
+        <div class="group" data-fam="src" data-track="kick"><h3>Kick</h3>
+          <div class="ctl"><label for="vkick">Lautstärke</label><output id="vkick-out"></output><input type="range" id="vkick" min="0" max="1.2" step="0.01"></div></div>
+        <div class="group" data-fam="src" data-track="hat"><h3>Hi-Hat</h3>
+          <div class="ctl"><label for="vhat">Lautstärke</label><output id="vhat-out"></output><input type="range" id="vhat" min="0" max="1.5" step="0.01"></div></div>
+        <div class="group" data-fam="src" data-track="bass"><h3>Bass</h3>
+          <div class="ctl"><label for="vbass">Lautstärke</label><output id="vbass-out"></output><input type="range" id="vbass" min="0" max="1.2" step="0.01"></div></div>
+        <div class="group" data-fam="filter" data-track="chord" data-sub="Klang">
+          <h3>Akkord</h3>
+          <div class="ctl"><label for="decay">Länge</label><output id="decay-out"></output><input type="range" id="decay" min="0.06" max="0.6" step="0.01"><span class="hint-text">Kurz und gestochen klingt am typischsten.</span></div>
+          <div class="ctl"><label for="cutoff">Filter</label><output id="cutoff-out"></output><input type="range" id="cutoff" min="0" max="1" step="0.001"><span class="hint-text">Links dumpf, rechts hell.</span></div>
           <div class="ctl"><label for="q">Resonanz</label><output id="q-out"></output><input type="range" id="q" min="0.5" max="14" step="0.1"></div>
           <label class="check"><input type="checkbox" id="auto"> <span>Filterfahrt<span class="long"> automatisch (16 Takte)</span></span></label>
         </div>
-        <div class="group" data-fam="fx">
+        <div class="group" data-fam="fx" data-track="chord" data-sub="Echo">
           <h3>Space Echo</h3>
           <div class="ctl"><label for="send"><span class="long">Echo-</span>Anteil</label><output id="send-out"></output><input type="range" id="send" min="0" max="1" step="0.01"></div>
           <div class="ctl"><label for="fb">Feedback</label><output id="fb-out"></output><input type="range" id="fb" min="0" max="0.92" step="0.01"><span class="hint-text">Mehr Feedback = mehr Wiederholungen.</span></div>
@@ -440,12 +452,12 @@ button{font:inherit;color:inherit}
             <select id="div"><option value="0.5">Achtel</option><option value="0.75">punktierte Achtel</option><option value="1">Viertel</option></select></div>
           <div class="ctl"><label for="wow"><span class="long">Band-</span>Leiern</label><output id="wow-out"></output><input type="range" id="wow" min="0" max="1" step="0.01"><span class="hint-text">Schwankungen wie bei einem alten Tonband.</span></div>
         </div>
-        <div class="group only-phone" data-fam="mix" id="tempo-dev"><h3>Tempo</h3></div>
-        <div class="group" data-fam="fx">
+        <div class="group" data-fam="fx" data-track="chord" data-sub="Hall">
           <h3>Hall</h3>
           <div class="ctl"><label for="rev"><span class="long">Hall-</span>Anteil</label><output id="rev-out"></output><input type="range" id="rev" min="0" max="1" step="0.01"></div>
           <div class="ctl"><label for="revlen"><span class="long">Hall-</span>Länge</label><output id="revlen-out"></output><input type="range" id="revlen" min="1" max="8" step="0.5"><span class="hint-text">Nur auf Akkord und Echo, Kick und Bass bleiben trocken.</span></div>
         </div>
+        <div class="group" data-fam="mix" data-track="mix" id="tempo-dev"><h3>Mix</h3><div class="toggles" id="toggles"></div></div>
       </div>
     </div>
     <aside class="coach" id="stagecard" aria-label="Coach"></aside>
@@ -508,6 +520,7 @@ const EMPTY = () => Array(16).fill(false);
 const DEFAULTS = () => ({
   bpm:120, on:{kick:true,hat:true,bass:true,chord:true,noise:false},
   cutoff:0.55, q:4, decay:0.16, send:0, fb:0.5, div:0.5, wow:0, rev:0, revlen:3, auto:false,
+  vkick:1, vhat:1, vbass:1,
   pat:{kick:EMPTY(), hat:EMPTY(), bass:EMPTY(), chord:EMPTY()}
 });
 const S = DEFAULTS();
@@ -681,9 +694,9 @@ function applyAudio(instant){
   if(irLen!==S.revlen){ N.conv.buffer=makeIR(S.revlen); irLen=S.revlen; }
 }
 function env(gn,t,peak,dec){ gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(peak,t+0.004); gn.gain.exponentialRampToValueAtTime(0.0001,t+dec); }
-function kick(t){ const o=ctx.createOscillator(), gn=ctx.createGain(); o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(42,t+0.13); env(gn,t,0.95,0.42); o.connect(gn).connect(N.dry); o.start(t); o.stop(t+0.5); }
-function hat(t,open){ const s=ctx.createBufferSource(); s.buffer=N.hatBuf; const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=7500; const gn=ctx.createGain(); env(gn,t,0.09,open?0.12:0.04); s.connect(hp).connect(gn).connect(N.dry); s.start(t); s.stop(t+0.2); }
-function bass(t){ const o=ctx.createOscillator(), gn=ctx.createGain(); o.type="sine"; o.frequency.value=BASSF; gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(0.55,t+0.01); gn.gain.setValueAtTime(0.55,t+0.12); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.22); o.connect(gn).connect(N.dry); o.start(t); o.stop(t+0.25); }
+function kick(t){ const o=ctx.createOscillator(), gn=ctx.createGain(); o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(42,t+0.13); env(gn,t,Math.max(0.0002,0.95*S.vkick),0.42); o.connect(gn).connect(N.dry); o.start(t); o.stop(t+0.5); }
+function hat(t,open){ const s=ctx.createBufferSource(); s.buffer=N.hatBuf; const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=7500; const gn=ctx.createGain(); env(gn,t,Math.max(0.0002,0.09*S.vhat),open?0.12:0.04); s.connect(hp).connect(gn).connect(N.dry); s.start(t); s.stop(t+0.2); }
+function bass(t){ const o=ctx.createOscillator(), gn=ctx.createGain(); o.type="sine"; o.frequency.value=BASSF; gn.gain.setValueAtTime(0.0001,t); const pk=Math.max(0.0002,0.55*S.vbass); gn.gain.exponentialRampToValueAtTime(pk,t+0.01); gn.gain.setValueAtTime(pk,t+0.12); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.22); o.connect(gn).connect(N.dry); o.start(t); o.stop(t+0.25); }
 function chord(t){ const gn=ctx.createGain(); env(gn,t,0.16,S.decay); gn.connect(N.filt);
   CHORD.forEach(f=>[-7,7].forEach(d=>{ const o=ctx.createOscillator(); o.type="sawtooth"; o.frequency.value=f; o.detune.value=d; o.connect(gn); o.start(t); o.stop(t+S.decay+0.05); })); }
 
@@ -727,12 +740,16 @@ const seq=document.getElementById("seq");
 const ROWS=[["kick","Kick"],["hat","Hi-Hat"],["bass","Bass"],["chord","Akkord"]];
 const cells={};
 (function(){
-  seq.appendChild(document.createElement("span"));
+  const mixPick=document.createElement("button"); mixPick.className="pick mixpick"; mixPick.dataset.track="mix"; mixPick.textContent="Mix";
+  mixPick.title="Tempo, Rauschen und mehr"; seq.appendChild(mixPick);
   for(let i=0;i<16;i++){ const r=document.createElement("span");
     r.className = "ruler" + (i%4===0 ? " beat" : i%4===2 ? " and" : "");
     r.textContent = i%4===0 ? (i/4+1) : i%4===2 ? "+" : "·"; seq.appendChild(r); }
   ROWS.forEach(([k,name])=>{
-    const l=document.createElement("span"); l.className="rowname"; l.textContent=name; seq.appendChild(l);
+    const l=document.createElement("span"); l.className="rowname"; l.dataset.track=k;
+    l.innerHTML=`<button class="mute" aria-label="${name} stumm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button><button class="pick" data-track="${k}">${name}</button>`;
+    l.querySelector(".mute").onclick=()=>{ S.on[k]=!S.on[k]; syncMute(); applyAudio(); save(); };
+    seq.appendChild(l);
     cells[k]=[];
     for(let i=0;i<16;i++){
       const b=document.createElement("button"); b.className=(i%4===0?"beat ":"")+(k==="chord"?"chord":"");
@@ -742,18 +759,22 @@ const cells={};
     }
   });
 })();
-function syncSeq(){ ROWS.forEach(([k])=>cells[k].forEach((b,i)=>b.setAttribute("aria-pressed",S.pat[k][i]))); }
+function syncSeq(){ ROWS.forEach(([k])=>cells[k].forEach((b,i)=>b.setAttribute("aria-pressed",S.pat[k][i]))); syncMute(); }
+/* Stumm: Lautsprecher durchgestrichen, Zeile gedimmt */
+function syncMute(){ ROWS.forEach(([k])=>{ const muted=!S.on[k]; seq.querySelector(`.rowname[data-track="${k}"]`).classList.toggle("muted",muted);
+  seq.querySelector(`.rowname[data-track="${k}"] .mute`).setAttribute("aria-pressed",muted); cells[k].forEach(b=>b.classList.toggle("muted",muted)); }); }
 let nowCol=-1;
 function markNow(i){ if(nowCol===i) return; ROWS.forEach(([k])=>{ if(nowCol>=0) cells[k][nowCol].classList.remove("now"); if(i>=0) cells[k][i].classList.add("now"); }); nowCol=i; }
 
 /* ================= CONTROLS UI ================= */
 const fmt={
+  vkick:v=>Math.round(v*100)+" %", vhat:v=>Math.round(v*100)+" %", vbass:v=>Math.round(v*100)+" %",
   bpm:v=>v+" BPM", cutoff:v=>cutHz(v)+" Hz", q:v=>(+v).toFixed(1), decay:v=>Math.round(v*1000)+" ms",
   send:v=>Math.round(v*100)+" %", fb:v=>Math.round(v*100)+" %", wow:v=>Math.round(v*100)+" %",
   rev:v=>Math.round(v*100)+" %", revlen:v=>(+v).toFixed(1)+" s",
   div:v=>Math.round(60/S.bpm*v*1000)+" ms"
 };
-const keys=["bpm","cutoff","q","decay","send","fb","div","wow","rev","revlen"];
+const keys=["bpm","cutoff","q","decay","send","fb","div","wow","rev","revlen","vkick","vhat","vbass"];
 keys.forEach(k=>{
   const el=document.getElementById(k);
   el.addEventListener("input",()=>{ S[k]=parseFloat(el.value); out(k); if(k==="bpm") out("div"); applyAudio(); save(); });
@@ -763,13 +784,14 @@ const autoEl=document.getElementById("auto");
 autoEl.addEventListener("change",()=>{ S.auto=autoEl.checked; document.getElementById("cutoff").disabled=S.auto; applyAudio(); save(); });
 
 const toggles=document.getElementById("toggles");
-const TOG=[["kick","Kick"],["hat","Hi-Hats"],["bass","Bass"],["chord","Akkord"],["noise","Rauschen"]];
+const TOG=[["noise","Rauschen"]];
 TOG.forEach(([k,n])=>{ const b=document.createElement("button"); b.className="chip"; b.id="on-"+k; b.textContent=n;
   b.addEventListener("click",()=>{ S.on[k]=!S.on[k]; b.setAttribute("aria-pressed",S.on[k]); applyAudio(); save(); }); toggles.appendChild(b); });
 
 function syncUI(){
   keys.forEach(k=>{ document.getElementById(k).value=S[k]; out(k); });
   TOG.forEach(([k])=>document.getElementById("on-"+k).setAttribute("aria-pressed",S.on[k]));
+  syncMute();
   autoEl.checked=S.auto; document.getElementById("cutoff").disabled=S.auto;
   syncSeq();
 }
@@ -910,20 +932,45 @@ document.getElementById("steps").addEventListener("click",e=>{ if(e.target.close
 /* Erster Besuch: mit dem Hören beginnen */
 setMode(store.get("dt-mode", passed.size || Object.keys(hearAns).length ? "build" : "hear"));
 
-/* ================= GERÄTE-AUSWAHL (Handy quer) ================= */
+/* ================= SPUR WÄHLEN, DANN FORMEN =================
+   Ein Bedienprinzip für alle Labore: Spurname antippen wählt die Spur, die Klangleiste darunter zeigt ihre Regler.
+   Der Akkord hat drei Seiten (Klang, Echo, Hall), „Mix“ links oben die Einstellungen für den ganzen Track.
+   Auf großen Bildschirmen bleiben alle Geräte sichtbar; die Auswahl markiert nur die Spur. */
+let pickTrack, pickRefresh;
 (function(){
   const groups=[...document.querySelectorAll("#controls .group")], pick=document.getElementById("devpick");
-  const short={"Space Echo":"Echo"};
-  groups.forEach((g,i)=>{ const name=g.querySelector("h3").textContent;
-    const b=document.createElement("button"); b.textContent=short[name]||name; b.style.setProperty("--fam",`var(--fam-${g.dataset.fam})`);
-    b.onclick=()=>choose(i); pick.appendChild(b); });
-  function choose(i){ groups.forEach((g,j)=>g.classList.toggle("active",j===i)); [...pick.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i)); store.set("dt-dev",i); }
-  choose(Math.min(store.get("dt-dev",0),groups.length-1));
-  /* Tipp: Geräte mit Ziel-Reglern in der Auswahl markieren und das erste davon zeigen */
+  const NAMES={kick:"Kick",hat:"Hi-Hat",bass:"Bass",chord:"Akkord",mix:"Mix"};
+  const SUBS=["Klang","Echo","Hall"];
+  /* Welche Spur zu welcher Stufe gehört */
+  const STAGE_SEL=[["kick"],["bass"],["chord","Klang"],["chord","Echo"],["chord","Hall"],["chord","Klang"]];
+  let sel=store.get("dt-sel",{track:"kick",sub:"Klang"});
+  function render(){
+    groups.forEach(g=>g.classList.toggle("active", g.dataset.track===sel.track && (!g.dataset.sub || g.dataset.sub===sel.sub)));
+    document.querySelectorAll("#seq .rowname").forEach(r=>r.classList.toggle("sel", r.dataset.track===sel.track));
+    document.querySelector("#seq .mixpick").classList.toggle("sel", sel.track==="mix");
+    pick.innerHTML=`<b>${NAMES[sel.track]}</b>`+(sel.track==="chord" ? `<div class="subs seg">${SUBS.map(s=>`<button data-sub="${s}" aria-pressed="${s===sel.sub}">${s}</button>`).join("")}</div>`:"");
+    pick.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>choose("chord",b.dataset.sub));
+    markHints();
+  }
+  function choose(track,sub){ sel={track, sub: sub || (track===sel.track ? sel.sub : "Klang")}; store.set("dt-sel",sel); render(); }
+  seq.addEventListener("click",e=>{ const b=e.target.closest(".pick"); if(b) choose(b.dataset.track); });
+  /* Tipp: Spuren und Seiten mit Ziel-Reglern ebenfalls markieren */
+  function markHints(){
+    document.querySelectorAll("#seq .pick, #devpick [data-sub]").forEach(b=>b.classList.remove("hint"));
+    groups.forEach(g=>{ if(!g.querySelector(".hint")) return;
+      document.querySelectorAll(`#seq .pick[data-track="${g.dataset.track}"]`).forEach(b=>b.classList.add("hint"));
+      if(g.dataset.sub) pick.querySelector(`[data-sub="${g.dataset.sub}"]`)?.classList.add("hint"); });
+  }
+  pickTrack=choose; pickRefresh=render;
   const orig=showTip;
-  showTip=function(on){ orig(on); let first=-1;
-    groups.forEach((g,i)=>{ const has=on && !!g.querySelector(".hint"); pick.children[i].classList.toggle("hint",has); if(has&&first<0) first=i; });
-    if(first>=0 && !groups[first].classList.contains("active") && !groups.some((g,i)=>g.classList.contains("active")&&pick.children[i].classList.contains("hint"))) choose(first); };
+  showTip=function(on){ orig(on);
+    if(on){ const cur=groups.filter(g=>g.classList.contains("active")).some(g=>g.querySelector(".hint"));
+      const first=groups.find(g=>g.querySelector(".hint"));
+      if(first && !cur){ choose(first.dataset.track, first.dataset.sub); return; } }
+    render(); };
+  const origStage=setStage;
+  setStage=function(i){ origStage(i); const [tr,sub]=STAGE_SEL[i]||["kick"]; choose(tr,sub); };
+  render();
 })();
 
 
