@@ -210,22 +210,32 @@ button{font:inherit;color:inherit}
   .grid-wrap{flex:1 1 auto;min-height:0;flex-shrink:1}
   .seq{height:100%;grid-template-rows:auto repeat(4,minmax(14px,1fr))}
   .seq button{height:auto;align-self:stretch;border-radius:5px}
-  #controls{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:stretch}
+  #controls{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;align-items:stretch}
   .devpick{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:center}
-  .devpick button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 4px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .devpick button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 2px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
   .devpick button[aria-pressed="true"]{color:var(--ink);border-color:var(--fam);box-shadow:inset 0 -2px 0 var(--fam)}
   .devpick button.hint{border-color:var(--hint);color:var(--hint)}
-  .controls .group{display:none;padding:6px 10px 2px;border-top-width:2px}
-  .controls .group.active{display:flex;flex-wrap:nowrap;gap:0 10px;align-items:center;overflow-x:auto;scrollbar-width:none}
+  .controls .group{display:none;padding:6px 8px 2px;border-top-width:2px}
+  .controls .group.active{display:flex;flex-wrap:nowrap;gap:0 12px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);padding-right:18px;align-items:center;overflow-x:auto;scrollbar-width:none}
   .controls .group h3,.controls .ctl .hint-text{display:none}
-  #controls .ctl{flex:1 1 0;min-width:92px;margin-bottom:4px;gap:0 8px}
+  #controls .ctl{flex:0 0 112px;min-width:0;margin-bottom:4px;gap:0 4px;padding:3px 2px}
   .controls .ctl input[type=range]{margin:0}
   .controls .ctl select{margin-top:2px;padding:2px 6px;font-size:12px}
-  .controls .ctl label{font-size:12px}
+  .controls .ctl label{font-size:11.5px;white-space:nowrap}
+  .controls .ctl output{font-size:10.5px;white-space:nowrap}
+  #controls .ctl{grid-template-columns:auto auto;justify-content:space-between}
+  .controls .ctl select{width:100%;min-width:0;text-overflow:ellipsis}
+  .controls .long,.controls #div-out{display:none}
+  .controls .ctl:has(#decay){order:-1}
+  .controls .ctl:has(#decay) label{font-size:0}
+  .controls .ctl:has(#decay) label::after{content:"Länge";font-size:11.5px}
+  #controls .ctl:has(select){flex:0 0 auto}
+  .controls .check{white-space:nowrap}
   .controls .check{flex:0 0 auto;margin-bottom:0;font-size:12px;max-width:150px;line-height:1.25}
-  .controls .toggles{flex:0 1 210px;flex-wrap:wrap;gap:4px;margin-bottom:0}
+  .controls .toggles{flex:0 0 auto;flex-wrap:nowrap;gap:4px;margin-bottom:0}
 }
 /* Dub-spezifisch: Spur-Schalter, Kontrollkästchen, Dub-Throw */
+@media (orientation:landscape) and (max-height:500px) and (max-width:800px){:root:root{--coach:256px}}
 .controls{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}
 .controls .ctl{margin-bottom:8px}
 .toggles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -335,20 +345,20 @@ button{font:inherit;color:inherit}
           <h3>Filter</h3>
           <div class="ctl"><label for="cutoff">Cutoff</label><output id="cutoff-out"></output><input type="range" id="cutoff" min="0" max="1" step="0.001"><span class="hint-text">Links dumpf, rechts hell.</span></div>
           <div class="ctl"><label for="q">Resonanz</label><output id="q-out"></output><input type="range" id="q" min="0.5" max="14" step="0.1"></div>
-          <label class="check"><input type="checkbox" id="auto"> Filterfahrt automatisch (16 Takte)</label>
+          <label class="check"><input type="checkbox" id="auto"> Filterfahrt<span class="long"> automatisch (16 Takte)</span></label>
         </div>
         <div class="group" data-fam="fx">
           <h3>Space Echo</h3>
-          <div class="ctl"><label for="send">Echo-Anteil</label><output id="send-out"></output><input type="range" id="send" min="0" max="1" step="0.01"></div>
+          <div class="ctl"><label for="send"><span class="long">Echo-</span>Anteil</label><output id="send-out"></output><input type="range" id="send" min="0" max="1" step="0.01"></div>
           <div class="ctl"><label for="fb">Feedback</label><output id="fb-out"></output><input type="range" id="fb" min="0" max="0.92" step="0.01"><span class="hint-text">Mehr Feedback = mehr Wiederholungen.</span></div>
-          <div class="ctl"><label for="div">Echo-Zeit</label><output id="div-out"></output>
+          <div class="ctl"><label for="div"><span class="long">Echo-</span>Zeit</label><output id="div-out"></output>
             <select id="div"><option value="0.5">Achtel</option><option value="0.75">punktierte Achtel</option><option value="1">Viertel</option></select></div>
-          <div class="ctl"><label for="wow">Band-Leiern</label><output id="wow-out"></output><input type="range" id="wow" min="0" max="1" step="0.01"><span class="hint-text">Schwankungen wie bei einem alten Tonband.</span></div>
+          <div class="ctl"><label for="wow"><span class="long">Band-</span>Leiern</label><output id="wow-out"></output><input type="range" id="wow" min="0" max="1" step="0.01"><span class="hint-text">Schwankungen wie bei einem alten Tonband.</span></div>
         </div>
         <div class="group" data-fam="fx">
           <h3>Hall</h3>
-          <div class="ctl"><label for="rev">Hall-Anteil</label><output id="rev-out"></output><input type="range" id="rev" min="0" max="1" step="0.01"></div>
-          <div class="ctl"><label for="revlen">Hall-Länge</label><output id="revlen-out"></output><input type="range" id="revlen" min="1" max="8" step="0.5"><span class="hint-text">Nur auf Akkord und Echo, Kick und Bass bleiben trocken.</span></div>
+          <div class="ctl"><label for="rev"><span class="long">Hall-</span>Anteil</label><output id="rev-out"></output><input type="range" id="rev" min="0" max="1" step="0.01"></div>
+          <div class="ctl"><label for="revlen"><span class="long">Hall-</span>Länge</label><output id="revlen-out"></output><input type="range" id="revlen" min="1" max="8" step="0.5"><span class="hint-text">Nur auf Akkord und Echo, Kick und Bass bleiben trocken.</span></div>
         </div>
       </div>
     </div>
