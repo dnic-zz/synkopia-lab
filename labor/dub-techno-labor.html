@@ -69,8 +69,8 @@ button{font:inherit;color:inherit}
 .seg button:disabled{cursor:not-allowed;opacity:.5}
 
 /* ---------- Hülle ---------- */
-.app{height:100vh;height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-rows:var(--top) minmax(0,1fr);
-  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.app{height:100vh;height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--padB,env(safe-area-inset-bottom,0px));display:grid;grid-template-rows:var(--top) minmax(0,1fr);
+  padding-left:var(--padL,env(safe-area-inset-left,0px));padding-right:var(--padR,env(safe-area-inset-right,0px))}
 .topbar{display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--surface);min-width:0}
 .brand{display:grid;line-height:1.15;min-width:0;flex:0 1 auto}
 .brand b{font-family:var(--f-display);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -229,19 +229,19 @@ button{font:inherit;color:inherit}
 /* Handy quer: flaches Raster, darunter die Klangleiste der gewählten Spur */
 @media (orientation:landscape) and (max-height:500px){
   .stagecol{overflow:hidden}
-  .grid-wrap{flex:none}
-  .seq{grid-template-columns:104px repeat(16,minmax(14px,1fr));grid-template-rows:auto repeat(4,clamp(22px,8.2vh,34px));gap:3px}
+  .grid-wrap{flex:1 1 auto;min-height:0}
+  .seq{height:100%;grid-template-columns:104px repeat(16,minmax(14px,1fr));grid-template-rows:auto repeat(4,minmax(20px,1fr));gap:3px}
   .seq button{height:auto;align-self:stretch;border-radius:5px}
   .seq .rowname .mute{width:28px;height:28px}
   .seq .pick{font-size:12.5px;padding:2px 6px}
-  #controls{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:stretch}
-  .devpick{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:6px 0 0 4px}
+  #controls{flex:none;height:86px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:stretch}
+  .devpick{display:flex;flex-direction:column;justify-content:center;gap:3px;padding-left:4px}
   .devpick b{font-family:var(--f-display);font-size:15px}
   .devpick .subs{flex-direction:column;border-radius:10px;padding:3px;gap:2px}
-  .devpick .subs button{padding:3px 6px;font-size:11.5px;border-radius:7px}
+  .devpick .subs button{padding:2px 6px;font-size:11.5px;border-radius:7px}
   .devpick .subs button.hint{color:var(--hint);box-shadow:inset 0 0 0 1px var(--hint)}
   .controls .group{display:none;padding:8px 12px;border-top-width:2px}
-  .controls .group.active{display:flex;flex-wrap:nowrap;gap:0 18px;align-items:center;overflow-x:auto;scrollbar-width:none;align-self:start;min-height:64px}
+  .controls .group.active{display:flex;flex-wrap:nowrap;gap:0 18px;align-items:center;overflow-x:auto;scrollbar-width:none}
   .controls .group h3,.controls .ctl .hint-text,.controls .long,.controls #div-out{display:none}
   #controls .ctl{flex:1 1 0;min-width:110px;max-width:240px;margin-bottom:0;gap:2px 6px;padding:4px 4px;grid-template-columns:auto auto;justify-content:space-between}
   .controls .ctl label{font-size:12.5px;white-space:nowrap}
@@ -932,6 +932,21 @@ document.getElementById("steps").addEventListener("click",e=>{ if(e.target.close
 /* Erster Besuch: mit dem Hören beginnen */
 setMode(store.get("dt-mode", passed.size || Object.keys(hearAns).length ? "build" : "hear"));
 
+/* ================= RÄNDER IM QUERFORMAT =================
+   iOS meldet im Querformat links und rechts den gleichen Sicherheitsabstand, die Kamera sitzt aber nur auf einer Seite.
+   Auf der anderen Seite und unten (Home-Balken) reicht ein schmaler Rand: So nutzt das Labor den ganzen Bildschirm. */
+(function(){
+  const root=document.documentElement;
+  function edges(){
+    const o = typeof window.orientation==="number" ? window.orientation : (screen.orientation ? screen.orientation.angle : 0);
+    root.style.removeProperty("--padL"); root.style.removeProperty("--padR"); root.style.removeProperty("--padB");
+    if(o===90){ root.style.setProperty("--padR","12px"); }            // Kamera links
+    else if(o===-90 || o===270){ root.style.setProperty("--padL","12px"); }  // Kamera rechts
+    if(o===90 || o===-90 || o===270) root.style.setProperty("--padB","max(4px, calc(env(safe-area-inset-bottom, 0px) - 14px))");
+  }
+  addEventListener("orientationchange",()=>setTimeout(edges,50)); addEventListener("resize",edges); edges();
+})();
+
 /* ================= SPUR WÄHLEN, DANN FORMEN =================
    Ein Bedienprinzip für alle Labore: Spurname antippen wählt die Spur, die Klangleiste darunter zeigt ihre Regler.
    Der Akkord hat drei Seiten (Klang, Echo, Hall), „Mix“ links oben die Einstellungen für den ganzen Track.
@@ -948,7 +963,7 @@ let pickTrack, pickRefresh;
     groups.forEach(g=>g.classList.toggle("active", g.dataset.track===sel.track && (!g.dataset.sub || g.dataset.sub===sel.sub)));
     document.querySelectorAll("#seq .rowname").forEach(r=>r.classList.toggle("sel", r.dataset.track===sel.track));
     document.querySelector("#seq .mixpick").classList.toggle("sel", sel.track==="mix");
-    pick.innerHTML=`<b>${NAMES[sel.track]}</b>`+(sel.track==="chord" ? `<div class="subs seg">${SUBS.map(s=>`<button data-sub="${s}" aria-pressed="${s===sel.sub}">${s}</button>`).join("")}</div>`:"");
+    pick.innerHTML=(sel.track==="chord" ? "" : `<b>${NAMES[sel.track]}</b>`)+(sel.track==="chord" ? `<div class="subs seg">${SUBS.map(s=>`<button data-sub="${s}" aria-pressed="${s===sel.sub}">${s}</button>`).join("")}</div>`:"");
     pick.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>choose("chord",b.dataset.sub));
     markHints();
   }
