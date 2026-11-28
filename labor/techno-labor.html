@@ -8,118 +8,193 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Gleicher Arbeitsplatz wie im Dub Techno Labor: Bühne (Anzeige, Raster) links, Lernstufen rechts, Regler darunter */
+/* Studio-Layout: fester Bildschirm ohne Seiten-Scrollen. Kopfleiste oben, links Raster und Geräte, rechts der Coach.
+   Gleiche Hülle für alle Labore; Hörpfad und Quiz sind Lese-Ansichten und dürfen scrollen. */
 :root{
   --bg:#ecebe8; --surface:#f8f7f5; --surface-2:#e0ded9; --ink:#1b1a18; --muted:#615d56; --line:#cfccc5;
   --accent:#c2410c; --accent-ink:#ffffff; --echo:#2563a8; --good:#2f7d4f; --bad:#b2402f; --hint:#b5267e;
+  --fam-src:#c2410c; --fam-filter:#2563a8; --fam-fx:#0f8a7a; --fam-mix:#9a7b0a;
   --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --r:10px;
+  --r:10px; --top:56px; --coach:380px; --cell:clamp(26px, 5.2vh, 44px);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#121212; --surface:#1b1b1a; --surface-2:#262624; --ink:#e8e6e1; --muted:#9a968e; --line:#33322f;
-  --accent:#f0773a; --accent-ink:#1a0d05; --echo:#6ea4e6; --good:#6cc28d; --bad:#e3765f; --hint:#f27cc4; color-scheme:dark}}
+  --accent:#f0773a; --accent-ink:#1a0d05; --echo:#6ea4e6; --good:#6cc28d; --bad:#e3765f; --hint:#f27cc4;
+  --fam-src:#f0773a; --fam-filter:#6ea4e6; --fam-fx:#4fc1b0; --fam-mix:#d6bf5a; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#121212; --surface:#1b1b1a; --surface-2:#262624; --ink:#e8e6e1; --muted:#9a968e; --line:#33322f;
-  --accent:#f0773a; --accent-ink:#1a0d05; --echo:#6ea4e6; --good:#6cc28d; --bad:#e3765f; --hint:#f27cc4; color-scheme:dark}
+  --accent:#f0773a; --accent-ink:#1a0d05; --echo:#6ea4e6; --good:#6cc28d; --bad:#e3765f; --hint:#f27cc4;
+  --fam-src:#f0773a; --fam-filter:#6ea4e6; --fam-fx:#4fc1b0; --fam-mix:#d6bf5a; color-scheme:dark}
 
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
-.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow:hidden}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
-h1{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(22px,3.5vw,28px);font-weight:700}
 h3{font-size:17px;font-weight:700}
 p{margin:0}
 ul{margin:0;padding-left:18px}
 .muted{color:var(--muted)}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-.label{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.label{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
-header.top p{max-width:62ch;margin-top:6px}
-nav.tabs{display:flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px;flex-wrap:wrap}
-nav.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
-nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-h2{font-size:clamp(22px,3.5vw,28px);font-weight:700}
-
-.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
-@media (max-width:820px){.stage{grid-template-columns:1fr}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
-.scope{position:relative;border-radius:var(--r);overflow:hidden;background:var(--bg);border:1px solid var(--line);aspect-ratio:16/6}
-.scope canvas{width:100%;height:100%;display:block}
-.transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
-.btn{border:1px solid var(--line);background:var(--surface-2);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--surface-2);padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
 .btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:110px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.small{padding:6px 12px;font-size:13px}
+.btn.ghost{background:transparent}
+.btn.tip{border-color:var(--hint);color:var(--hint);background:transparent}
+.btn.tip[aria-pressed="true"]{background:var(--hint);color:var(--bg)}
 .btn:disabled{opacity:.5;cursor:default}
-.tempo{margin-left:auto}
+.seg{display:flex;gap:3px;background:var(--surface-2);border-radius:999px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;padding:5px 12px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.seg button:disabled{cursor:not-allowed;opacity:.5}
 
-.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
-.steps button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 4px;cursor:pointer;text-align:center}
+/* ---------- Hülle ---------- */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:var(--top) minmax(0,1fr);
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.topbar{display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--surface);min-width:0}
+.brand{display:grid;line-height:1.15;min-width:0;flex:0 1 auto}
+.brand b{font-family:var(--f-display);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:4px;margin:0 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.steps button{display:flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;border-radius:999px;padding:3px 10px 3px 4px;cursor:pointer;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .steps button:disabled{cursor:default;opacity:.45}
-.steps button .n{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:block}
-.steps button .n.done{color:var(--good)}
-.steps button .t{font-size:12.5px;font-weight:600;display:block;line-height:1.2}
-.steps button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.steps button[aria-pressed="true"] .n{color:var(--accent)}
-.stagecard{margin-top:14px;display:grid;gap:10px}
-.stagecard .li{font-size:14px}
-.stagecard .sc{font-size:14px}
-.stagecard .task{border-left:3px solid var(--accent);padding-left:10px}
-.stagecard .listen{border-left:3px solid var(--echo);padding-left:10px}
-.stagecard .goal{border-left:3px solid var(--hint);padding-left:10px;font-size:14px}
-.stagecard .hist{font-size:13.5px;color:var(--muted)}
-.stagecard .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.feedback{padding:10px 12px;border-radius:8px;background:var(--surface-2);font-size:14px;border-left:3px solid var(--muted)}
-.feedback.ok{border-left-color:var(--good)}
-.feedback.bad{border-left-color:var(--bad)}
-.feedback ul{margin:4px 0 0}
-.feedback li.ok{color:var(--good)}
-.hoertest{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
-.hoertest textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+.steps button .n{display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:999px;background:var(--surface-2);font:500 11px var(--f-mono)}
+.steps button .n.done{background:var(--good);color:var(--bg)}
+.steps button .t{font-weight:600}
+.steps button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)}
+.steps button[aria-pressed="true"] .n{background:var(--accent);color:var(--accent-ink)}
+.tabs{flex:none}
 
-.grid-wrap{overflow-x:auto;margin-top:16px}
-.seq{display:grid;grid-template-columns:72px repeat(16,minmax(22px,1fr));gap:4px;min-width:460px;align-items:center}
-.seq .rowname{font-size:12.5px;font-weight:600}
-.seq button{height:28px;border-radius:5px;border:1px solid var(--line);background:transparent;cursor:pointer;padding:0}
+/* ---------- Labor ---------- */
+.view-labor{display:grid;grid-template-columns:minmax(0,1fr) var(--coach);min-height:0}
+.stagecol{display:flex;flex-direction:column;gap:12px;padding:14px 16px;min-height:0;overflow:auto}
+.transport{display:flex;align-items:center;gap:12px}
+.transport #play{min-width:96px}
+.scope{flex:1;height:36px;min-width:60px;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.scope canvas{width:100%;height:100%;display:block}
+.grid-wrap{overflow-x:auto}
+.seq{display:grid;grid-template-columns:64px repeat(16,minmax(20px,1fr));gap:4px;min-width:420px;align-items:center}
+.seq .rowname{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seq button{height:var(--cell);border-radius:6px;border:1px solid var(--line);background:transparent;cursor:pointer;padding:0}
 .seq button.beat{background:var(--surface-2)}
 .seq button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
 .seq button.now{outline:2px solid var(--echo);outline-offset:1px}
 .seq button.hint{box-shadow:0 0 0 2px var(--hint);border-color:var(--hint)}
 .seq button[data-v="o"]{background:transparent;border:3px solid var(--ink)}
 .seq button.chord[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
-.seg button:disabled{cursor:not-allowed;opacity:.5}
 .seq button.off{opacity:.3}
 .seq .rowname.extra{color:var(--muted)}
 .seq button.extra[aria-pressed="true"]{background:var(--echo);border-color:var(--echo)}
-.mixrow{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin-bottom:6px;font-size:13.5px;font-weight:500}
-.mixrow button{width:34px;height:30px;border-radius:6px;border:1px solid var(--line);background:transparent;cursor:pointer;font-family:var(--f-mono);font-weight:600}
-.mixrow button.m[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--bg)}
-.mixrow button.s[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--bg)}
 .seq button[data-v]{font-family:var(--f-mono);font-size:11px;font-weight:600;color:var(--bg)}
 .seq button[data-v="o"]{color:var(--ink)}
 .seq button.hint[data-hint]:not([data-v])::after{content:attr(data-hint);color:var(--hint);font-family:var(--f-mono);font-size:11px;font-weight:600}
 .seq .ruler{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);text-align:center}
 .seq .ruler.beat{color:var(--ink);font-weight:600;font-size:12px}
 .seq .ruler.and{color:var(--ink);font-size:12px}
-.countguide{font-size:12.5px;color:var(--muted);margin-top:8px}
+.countguide{font-size:12px;color:var(--muted)}
 
-.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:16px}
-.group h3{margin-bottom:10px}
-.ctl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-bottom:12px;padding:2px}
-.ctl label,.ctl .name{font-size:13.5px;font-weight:500}
-.ctl output{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+/* Geräte: eine Karte pro Gerät, Farbe nach Familie */
+.controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;align-content:start}
+.controls .group{--fam:var(--fam-src);background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--fam);border-radius:var(--r);padding:10px 12px 4px;min-width:0}
+.controls .group[data-fam="mix"]{--fam:var(--fam-mix)}
+.controls .group[data-fam="filter"]{--fam:var(--fam-filter)}
+.controls .group[data-fam="fx"]{--fam:var(--fam-fx)}
+.controls .group h3{font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.controls .group h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--fam)}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:10px;padding:3px 4px;border-radius:6px}
+.ctl label,.ctl .name{font-size:13px;font-weight:600}
+.ctl output{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .ctl input[type=range],.ctl .seg{grid-column:1/-1;width:100%}
-.ctl .hint-text{grid-column:1/-1;font-size:12px;color:var(--muted)}
-.ctl.hint{outline:2px solid var(--hint);outline-offset:4px;border-radius:6px}
-input[type=range]{accent-color:var(--accent)}
-.seg{display:flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px}
-.seg button{flex:1;border:0;background:transparent;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ctl input[type=range]{accent-color:var(--fam);margin:4px 0 0}
+.ctl .hint-text{grid-column:1/-1;font-size:11.5px;color:var(--muted);line-height:1.35}
+.ctl.hint{outline:2px solid var(--hint);outline-offset:2px}
+.mixrow{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin-bottom:6px;font-size:13px;font-weight:500}
+.mixrow button{width:32px;height:28px;border-radius:6px;border:1px solid var(--line);background:transparent;cursor:pointer;font-family:var(--f-mono);font-weight:600}
+.mixrow button.m[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.mixrow button.s[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--bg)}
+
+/* Coach: eine Stufe, vier Reiter, feste Knopfleiste */
+.coach{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;background:var(--surface);border-left:1px solid var(--line)}
+.coach .chead{padding:14px 16px 8px}
+.coach .chead h3{font-size:19px;margin-top:2px}
+.coach .ctabs{margin:0 16px 10px}
+.coach .ctabs button{font-size:12.5px;padding:5px 8px}
+.coach .ctabs .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--echo);margin-left:5px;vertical-align:2px}
+.coach .cbody{overflow:auto;padding:2px 16px 14px;min-height:0}
+.coach .pane{display:grid;gap:12px;align-content:start;font-size:14.5px}
+.coach .task{border-left:3px solid var(--accent);padding-left:10px}
+.coach .listen{border-left:3px solid var(--echo);padding-left:10px}
+.coach .goal{border-left:3px solid var(--hint);padding-left:10px;font-size:14px}
+.coach .hist{color:var(--muted)}
+.coach .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hoertest{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
+.hoertest textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+.coach .cfoot{border-top:1px solid var(--line);padding:10px 16px 14px;display:grid;gap:8px}
+.coach .cfoot .row .primary{margin-left:auto}
+.feedback{padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:13.5px;border-left:3px solid var(--muted)}
+.feedback.ok{border-left-color:var(--good)}
+.feedback.bad{border-left-color:var(--bad)}
+.feedback ul{margin:4px 0 0}
+.feedback li.ok{color:var(--good)}
+#check-out{max-height:132px;overflow:auto}
+
+/* ---------- Lese-Ansichten ---------- */
+.view-read{overflow:auto;min-height:0}
+.read{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.readfoot{margin-top:40px;font-size:12.5px;color:var(--muted)}
+
+/* ---------- Handy hochkant: Labor nur quer ---------- */
+.rotate{display:none}
+@media (orientation:portrait) and (max-width:700px){
+  .app[data-view="labor"] .rotate{display:grid;position:fixed;inset:0;z-index:20;place-content:center;justify-items:center;gap:16px;padding:32px;text-align:center;background:var(--bg)}
+  .rotate .ph{width:70px;height:120px;border:5px solid var(--line);border-radius:16px;display:grid;place-items:center;font-size:30px;color:var(--accent)}
+  .rotate p{max-width:30ch}
+  .brand .label,.steps .t{display:none}
+  .steps button[aria-pressed="true"] .t{display:inline}
+}
+/* ---------- Tablet hochkant und kleine Laptops ---------- */
+@media (max-width:1000px){
+  :root{--coach:320px}
+  .steps .t{display:none}
+  .steps button[aria-pressed="true"] .t{display:inline}
+  .brand .label{display:none}
+}
+/* ---------- Handy quer ---------- */
+@media (orientation:landscape) and (max-height:500px){
+  :root{--top:42px;--coach:290px;--cell:clamp(22px,7.2vh,30px)}
+  body{font-size:13.5px}
+  .topbar{gap:10px;padding:0 10px}
+  .brand .label{display:none}
+  .brand b{font-size:13.5px}
+  .steps .t{display:none}
+  .steps button[aria-pressed="true"] .t{display:inline}
+  .tabs button{padding:3px 8px;font-size:11.5px}
+  .stagecol{padding:8px 10px;gap:8px}
+  .transport{gap:8px}
+  .transport #play{min-width:0;padding:4px 12px;font-size:12.5px}
+  .scope{height:26px}
+  .countguide{display:none}
+  .seq{grid-template-columns:44px repeat(16,minmax(16px,1fr));gap:3px;min-width:0}
+  .seq .rowname{font-size:11px}
+  .controls{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .coach .chead{padding:8px 12px 4px}
+  .coach .chead h3{font-size:15px}
+  .coach .ctabs{margin:0 12px 6px}
+  .coach .ctabs button{font-size:11.5px;padding:3px 6px}
+  .coach .cbody{padding:2px 12px 8px}
+  .coach .pane{font-size:13px;gap:8px}
+  .coach .cfoot{padding:6px 12px 8px;gap:6px}
+  .coach .cfoot .btn{padding:4px 10px;font-size:12px}
+  #check-out{max-height:70px}
+}
+
 /* ---------- Hörpfad (wie im Dub Techno Labor) ---------- */
 .era{margin-top:28px}
 .era > .label{display:block;margin-bottom:4px}
@@ -172,58 +247,46 @@ input[type=range]{accent-color:var(--accent)}
 .face.back{transform:rotateY(180deg);border-color:var(--accent)}
 .face .big{font-family:var(--f-display);font-size:21px;font-weight:700;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
-footer{margin-top:40px;font-size:12.5px;color:var(--muted);max-width:70ch}
+
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div>
-    <span class="label">Synkopia · Labor 1</span>
-    <h1>Detroit Techno &amp; Chicago House</h1>
-    <p class="muted">Zwei billige Drumcomputer, ein neuer Musikstil. Bau den Groove Stufe für Stufe selbst nach, aus Klängen, die dein Browser erzeugt.</p>
-    </div>
-    <nav class="tabs" role="tablist" aria-label="Bereiche">
-      <button role="tab" id="tab-labor" aria-controls="view-labor" aria-selected="true">Klang-Labor</button>
-      <button role="tab" id="tab-hoerpfad" aria-controls="view-hoerpfad" aria-selected="false">Zeitleiste/Hörpfad</button>
+<div class="app" id="app" data-view="labor">
+  <header class="topbar">
+    <div class="brand"><span class="label">Synkopia · Labor 1</span><b>Detroit Techno &amp; Chicago House</b></div>
+    <nav class="steps" id="steps" aria-label="Lernstufen"></nav>
+    <nav class="tabs seg" role="tablist" aria-label="Bereiche">
+      <button role="tab" id="tab-labor" aria-controls="view-labor" aria-selected="true">Labor</button>
+      <button role="tab" id="tab-hoerpfad" aria-controls="view-hoerpfad" aria-selected="false">Hörpfad</button>
       <button role="tab" id="tab-quiz" aria-controls="view-quiz" aria-selected="false">Quiz</button>
     </nav>
   </header>
 
   <!-- ================= LABOR ================= -->
-  <section id="view-labor" role="tabpanel" aria-labelledby="tab-labor">
-
-  <div class="stage">
-    <div class="panel">
-      <div class="scope"><canvas id="scope" aria-label="Wellenform des Ausgangssignals"></canvas></div>
+  <section id="view-labor" class="view-labor" role="tabpanel" aria-labelledby="tab-labor">
+    <div class="stagecol">
       <div class="transport">
         <button class="btn primary" id="play">▶ Start</button>
         <span class="label" id="bar" aria-live="off"></span>
-        <span class="tempo label" id="tempo"></span>
+        <div class="scope"><canvas id="scope" aria-label="Wellenform des Ausgangssignals"></canvas></div>
+        <span class="label" id="tempo"></span>
+        <button class="btn ghost small" id="reset-song" title="Track löschen und bei Stufe 1 neu anfangen">↺ Neu</button>
       </div>
       <div class="grid-wrap"><div class="seq" id="seq" aria-label="Pattern-Raster, 16 Sechzehntel"></div></div>
-      <p class="countguide">Mitzählen: <b>1 + 2 + 3 + 4 +</b> („eins und zwei und …“). Die Zahlen sind die <b>Schläge</b> (Zählzeiten), das <b>+</b> ist das „und“ dazwischen. Die Punkte sind die Sechzehntel dazwischen.</p>
+      <p class="countguide">Mitzählen: <b>1 + 2 + 3 + 4 +</b>. Die Zahlen sind die <b>Schläge</b>, das <b>+</b> ist das „und“ dazwischen, die Punkte sind Sechzehntel.</p>
+      <div class="controls" id="controls"></div>
     </div>
-    <div class="panel">
-      <span class="label">Lernstufen</span>
-      <div class="steps" id="steps"></div>
-      <div class="stagecard" id="stagecard"></div>
-    </div>
-  </div>
-
-  <div class="controls" id="controls"></div>
+    <aside class="coach" id="stagecard" aria-label="Coach"></aside>
   </section>
 
-  <!-- ================= HÖRPFAD ================= -->
-  <section id="view-hoerpfad" role="tabpanel" aria-labelledby="tab-hoerpfad" hidden>
+  <section id="view-hoerpfad" class="view-read" role="tabpanel" aria-labelledby="tab-hoerpfad" hidden><div class="read">
     <h2>Hörpfad: von Düsseldorf über Detroit nach Berlin</h2>
     <p class="muted" style="max-width:65ch;margin-top:6px">Hör die Stationen der Reihe nach. Die Links öffnen eine Suche, die Musik selbst ist nicht in der App. Markier, was du gehört hast; dein Fortschritt bleibt in diesem Browser gespeichert.</p>
     <div class="progress"><div class="pbar"><i id="heard-bar"></i></div><span class="mono muted" id="heard-count"></span></div>
     <div id="timeline"></div>
-  </section>
+  <p class="readfoot">Alle Klänge entstehen im Browser. Ein Prototyp für Synkopia von Dom Scherer.</p></div></section>
 
-  <!-- ================= QUIZ ================= -->
-  <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+  <section id="view-quiz" class="view-read" role="tabpanel" aria-labelledby="tab-quiz" hidden><div class="read">
     <div class="quizhead">
       <h2>Was ist hängen geblieben?</h2>
       <div class="seg mode" role="group" aria-label="Modus">
@@ -233,9 +296,9 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);max-width:70ch}
     </div>
     <div id="quiz" class="qbox"></div>
     <div id="cards" hidden></div>
-  </section>
+  <p class="readfoot">Alle Klänge entstehen im Browser. Ein Prototyp für Synkopia von Dom Scherer.</p></div></section>
 
-  <footer>Alle Klänge entstehen im Browser. Ein Prototyp für Synkopia von Dom Scherer.</footer>
+  <div class="rotate"><div class="ph" aria-hidden="true">↻</div><p><b>Bitte dreh dein Handy.</b> Das Labor braucht das Querformat. Hörpfad und Quiz gehen auch hochkant.</p><div class="row" style="display:flex;gap:8px"><button class="btn small" data-go="hoerpfad">Zum Hörpfad</button><button class="btn small" data-go="quiz">Zum Quiz</button></div></div>
 </div>
 
 <script src="../engine/clock.js"></script>
@@ -263,9 +326,11 @@ const store = {
 const TABS = ["labor", "hoerpfad", "quiz"];
 function showTab(name){
   TABS.forEach(t => { document.getElementById("tab-" + t).setAttribute("aria-selected", t === name); document.getElementById("view-" + t).hidden = t !== name; });
+  document.getElementById("app").dataset.view = name;
   store.set("tab", name);
 }
 TABS.forEach(t => document.getElementById("tab-" + t).addEventListener("click", () => { showTab(t); history.replaceState(null, "", "#" + t); }));
+document.querySelectorAll(".rotate [data-go]").forEach(b => b.addEventListener("click", () => document.getElementById("tab-" + b.dataset.go).click()));
 const fromHash = (location.hash || "").slice(1);
 showTab(TABS.includes(fromHash) ? fromHash : store.get("tab", "labor"));
 
@@ -434,6 +499,7 @@ const CONTROLS = {
   mixer: { group: "Mischpult", type: "mixer", label: "Mute und Solo" }
 };
 const unlocked = new Set(store.get("unlocked", []));
+const FAM = { Kick: "src", Backbeat: "src", "Hi-Hats": "src", Akkord: "src", Groove: "mix", Extras: "mix", Mischpult: "mix" };
 const controlsEl = document.getElementById("controls");
 function renderControls(){
   controlsEl.innerHTML = "";
@@ -441,7 +507,7 @@ function renderControls(){
   const s = STAGES[stage], list = (s.controls || []).concat(extrasOn() ? s.frei : []);
   list.forEach(id => {
     const c = CONTROLS[id]; if(!c || (c.show && !c.show())) return;
-    if(!groups[c.group]){ const p = document.createElement("div"); p.className = "panel group"; p.innerHTML = `<h3>${c.group}</h3>`; controlsEl.appendChild(p); groups[c.group] = p; }
+    if(!groups[c.group]){ const p = document.createElement("div"); p.className = "group"; p.dataset.fam = FAM[c.group] || "src"; p.innerHTML = `<h3>${c.group}</h3>`; controlsEl.appendChild(p); groups[c.group] = p; }
     const box = document.createElement("div"); box.className = "ctl"; box.dataset.ctl = id;
     if(c.type === "mixer"){
       box.innerHTML = visibleTracks().map(tr => `<div class="mixrow"><span>${rowName(tr)}</span>
@@ -523,7 +589,8 @@ function showTip(on){
   tipOn = on;
   document.querySelectorAll(".hint").forEach(el => { el.classList.remove("hint"); delete el.dataset.hint; });
   const tb = document.getElementById("tip-btn"), goal = document.getElementById("tip-goal");
-  if(tb){ tb.setAttribute("aria-pressed", on); tb.textContent = on ? "Tipp ausblenden" : "Tipp anzeigen"; }
+  if(tb){ tb.setAttribute("aria-pressed", on); tb.textContent = on ? "Tipp aus" : "Tipp"; }
+  if(on) setPane("aufgabe");
   if(goal) goal.hidden = !on;
   if(!on) return;
   const tip = STAGES[stage].tipp;
@@ -650,19 +717,16 @@ for(let i = 0; i < STAGE_COUNT; i++){
 function markPassed(){ [...stepsEl.children].forEach((b, j) => { const n = b.querySelector(".n");
   n.textContent = passed.has(j) ? `✓ ${j+1}` : `${j+1}`; n.classList.toggle("done", passed.has(j)); }); }
 
+function setPane(name){
+  card.querySelectorAll(".ctabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.pane === name));
+  card.querySelectorAll(".pane").forEach(p => p.hidden = p.dataset.pane !== name);
+  const body = card.querySelector(".cbody"); if(body) body.scrollTop = 0;
+}
 function setStage(i){
   stage = i; const s = STAGES[i]; store.set("stage", i);
   [...stepsEl.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
   const ck = s.check;
-  card.innerHTML = `<h3>Stufe ${i+1}: ${s.t}</h3>
-    <p class="li"><span class="label">Wir lernen</span><br>${s.lernziel}</p>
-    <div class="sc"><span class="label">Ich kann …</span><ul>${s.kriterien.map(k => `<li>${k.replace(/^Ich kann /, "… ")}</li>`).join("")}</ul></div>
-    <p class="task"><span class="label">Deine Aufgabe</span><br>${s.task}</p>
-    <div class="row"><button class="btn small" id="check-btn">Prüfen</button><button class="btn small" id="tip-btn" aria-pressed="false">Tipp anzeigen</button></div>
-    <div id="check-out" class="feedback" hidden></div>
-    <p class="goal" id="tip-goal" hidden><span class="label">Tipp</span><br>${s.tipp.text || "Die umrandeten Felder im Raster sind die Stellen für deine Noten."}</p>
-    <p class="listen"><span class="label">Worauf achten</span><br>${s.ear}</p>
-    ${ck && ck.typ === "blindtest" ? `<div class="hoertest"><span class="label">Hörtest</span><p>${ck.frage}</p>
+  const checkHtml = `${ck && ck.typ === "blindtest" ? `<div class="hoertest"><span class="label">Hörtest</span><p>${ck.frage}</p>
       <div class="row"><button class="btn small" id="blind-play">▶ Hörprobe</button>
       <span id="blind-answers" class="row">${ck.varianten.map(v => `<button class="btn small" data-v="${v.id}" disabled>${v.label}</button>`).join("")}</span></div>
       <div id="blind-out" class="feedback" hidden></div></div>` : ""}
@@ -679,10 +743,39 @@ function setStage(i){
     ${ck && ck.typ === "vorhersage" ? `<div class="hoertest"><span class="label">Vorhersage</span><p>${ck.frage}</p>
       <textarea id="predict-text" rows="3" aria-label="Deine Vorhersage"></textarea>
       <div class="row"><button class="btn small" id="predict-btn">Vorhersage abgeben</button></div>
-      <div id="predict-out" class="feedback" hidden></div></div>` : ""}
-    <p class="hist"><span class="label">Geschichte</span><br>${s.geschichte}</p>
-    <div class="row">${i < STAGES.length - 1 ? `<button class="btn primary small" id="next-stage">Weiter zu Stufe ${i+2}</button>` : ""}
-      <button class="btn small" id="reset-song">Neu anfangen</button></div>`;
+      <div id="predict-out" class="feedback" hidden></div></div>` : ""}`;
+  card.innerHTML = `<header class="chead"><span class="label">Stufe ${i+1} von ${STAGE_COUNT}</span><h3>${s.t}</h3></header>
+    <div class="ctabs seg" role="tablist" aria-label="Coach">
+      <button role="tab" data-pane="aufgabe">Aufgabe</button>
+      <button role="tab" data-pane="hoeren">Hören${ck ? '<span class="dot" aria-hidden="true"></span>' : ""}</button>
+      <button role="tab" data-pane="ziel">Ziel</button>
+      <button role="tab" data-pane="geschichte">Geschichte</button>
+    </div>
+    <div class="cbody">
+      <div class="pane" data-pane="aufgabe">
+        <p class="task"><span class="label">Deine Aufgabe</span><br>${s.task}</p>
+        <p class="goal" id="tip-goal" hidden><span class="label">Tipp</span><br>${s.tipp.text || "Die umrandeten Felder im Raster sind die Stellen für deine Noten."}</p>
+        ${ck ? `<p class="muted" style="font-size:13px">Im Reiter <b>Hören</b> wartet ein ${{blindtest:"Hörtest",erklaeren:"Erklär-Auftrag",partner:"Partner-Check",nachbauen:"Nachbau-Test",vorhersage:"Vorhersage-Auftrag"}[ck.typ] || "Test"}.</p>` : ""}
+      </div>
+      <div class="pane" data-pane="hoeren" hidden>
+        <p class="listen"><span class="label">Worauf achten</span><br>${s.ear}</p>
+        ${checkHtml}
+      </div>
+      <div class="pane" data-pane="ziel" hidden>
+        <p><span class="label">Wir lernen</span><br>${s.lernziel}</p>
+        <div><span class="label">Ich kann …</span><ul>${s.kriterien.map(k => `<li>${k.replace(/^Ich kann /, "… ")}</li>`).join("")}</ul></div>
+      </div>
+      <div class="pane" data-pane="geschichte" hidden>
+        <p class="hist">${s.geschichte}</p>
+      </div>
+    </div>
+    <footer class="cfoot">
+      <div id="check-out" class="feedback" hidden></div>
+      <div class="row"><button class="btn small" id="check-btn">Prüfen</button><button class="btn small tip" id="tip-btn" aria-pressed="false">Tipp</button>
+        ${i < STAGES.length - 1 ? `<button class="btn primary small" id="next-stage">Weiter →</button>` : ""}</div>
+    </footer>`;
+  card.querySelectorAll(".ctabs button").forEach(b => b.onclick = () => setPane(b.dataset.pane));
+  setPane("aufgabe");
   document.getElementById("tip-btn").onclick = () => showTip(!tipOn);
   document.getElementById("check-btn").onclick = checkStage;
   const nx = document.getElementById("next-stage"); if(nx) nx.onclick = () => setStage(i + 1);
@@ -718,9 +811,8 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 function size(){ const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; W = cv.width = Math.max(1, Math.round(r.width*d)); H = cv.height = Math.max(1, Math.round(r.height*d)); idle(); }
 function idle(){
   c2.fillStyle = css("--bg"); c2.fillRect(0, 0, W, H);
-  c2.strokeStyle = css("--line"); c2.lineWidth = Math.max(1, W/700); c2.beginPath(); c2.moveTo(0, H/2); c2.lineTo(W, H/2); c2.stroke();
-  c2.fillStyle = css("--muted"); c2.font = `${Math.round(H/10)}px "IBM Plex Mono", monospace`; c2.textAlign = "center";
-  c2.fillText("Start drücken, Ton an", W/2, H/2 - H/10);
+    c2.fillStyle = css("--muted"); c2.textAlign = "center";
+  c2.font = `${Math.round(H*0.38)}px "IBM Plex Mono", monospace`; c2.fillText("Start drücken, Ton an", W/2, H*0.64);
 }
 new ResizeObserver(size).observe(cv);
 let quietUntil = 0;  // Anzeige läuft weiter, solange noch etwas ausklingt (auch beim Hörtest)
