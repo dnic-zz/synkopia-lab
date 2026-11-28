@@ -6,108 +6,220 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: ein Arbeitsplatz wie ein Mischpult — Bühne (Signal-Anzeige + Lernstufen) oben, Regler darunter, Tabs für Zeitleiste und Quiz */
+/* Studio-Layout wie im Techno-Labor: fester Bildschirm, links Raster und Geräte, rechts der Coach. */
+/* Studio-Layout: fester Bildschirm ohne Seiten-Scrollen. Kopfleiste oben, links Raster und Geräte, rechts der Coach.
+   Gleiche Hülle für alle Labore; Hörpfad und Quiz sind Lese-Ansichten und dürfen scrollen. */
 :root{
   --bg:#e9eef0; --surface:#f6f8f9; --surface-2:#dde4e7; --ink:#162027; --muted:#56656d; --line:#c6d1d6;
   --accent:#a8650f; --accent-ink:#ffffff; --echo:#2b7a8b; --good:#2f7d4f; --bad:#b2402f; --hint:#b5267e;
+  --fam-src:#a8650f; --fam-filter:#4058a8; --fam-fx:#2b7a8b; --fam-mix:#7a6a12;
   --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --r:10px;
+  --r:10px; --top:56px; --coach:380px; --cell:clamp(26px, 5.6vh, 44px);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0f1419; --surface:#161d23; --surface-2:#1e2830; --ink:#dde5e8; --muted:#8c9ca4; --line:#26323b;
-  --accent:#e2a64a; --accent-ink:#1a1206; --echo:#62b3c4; --good:#6cc28d; --bad:#e3765f; --hint:#f27cc4; color-scheme:dark}}
+  --accent:#e2a64a; --accent-ink:#1a1206; --echo:#62b3c4; --good:#6cc28d; --bad:#e3765f; --hint:#f27cc4;
+  --fam-src:#e2a64a; --fam-filter:#8ea6ec; --fam-fx:#62b3c4; --fam-mix:#d6bf5a; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1419; --surface:#161d23; --surface-2:#1e2830; --ink:#dde5e8; --muted:#8c9ca4; --line:#26323b;
-  --accent:#e2a64a; --accent-ink:#1a1206; --echo:#62b3c4; --good:#6cc28d; --bad:#e3765f; --hint:#f27cc4; color-scheme:dark}
+  --accent:#e2a64a; --accent-ink:#1a1206; --echo:#62b3c4; --good:#6cc28d; --bad:#e3765f; --hint:#f27cc4;
+  --fam-src:#e2a64a; --fam-filter:#8ea6ec; --fam-fx:#62b3c4; --fam-mix:#d6bf5a; color-scheme:dark}
 
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
-.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow:hidden}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
-h1{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.01em}
-h2{font-size:22px;font-weight:700}
+h2{font-size:clamp(22px,3.5vw,28px);font-weight:700}
 h3{font-size:17px;font-weight:700}
 p{margin:0}
+ul{margin:0;padding-left:18px}
 .muted{color:var(--muted)}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-.label{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-a{color:var(--echo)}
+.label{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface-2);padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.small{padding:6px 12px;font-size:13px}
+.btn.ghost{background:transparent}
+.btn.tip{border-color:var(--hint);color:var(--hint);background:transparent}
+.btn.tip[aria-pressed="true"]{background:var(--hint);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:flex;gap:3px;background:var(--surface-2);border-radius:999px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;padding:5px 12px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.seg button:disabled{cursor:not-allowed;opacity:.5}
 
-header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
-header.top p{max-width:60ch}
-nav.tabs{display:flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px;flex-wrap:wrap}
-nav.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
-nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+/* ---------- Hülle ---------- */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:var(--top) minmax(0,1fr);
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.topbar{display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--surface);min-width:0}
+.brand{display:grid;line-height:1.15;min-width:0;flex:0 1 auto}
+.brand b{font-family:var(--f-display);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:4px;margin:0 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.steps button{display:flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;border-radius:999px;padding:3px 10px 3px 4px;cursor:pointer;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.steps button:disabled{cursor:default;opacity:.45}
+.steps button .n{display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:999px;background:var(--surface-2);font:500 11px var(--f-mono)}
+.steps button .n.done{background:var(--good);color:var(--bg)}
+.steps button .t{font-weight:600}
+.steps button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)}
+.steps button[aria-pressed="true"] .n{background:var(--accent);color:var(--accent-ink)}
+.tabs{flex:none}
 
 /* ---------- Labor ---------- */
-.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
-@media (max-width:820px){.stage{grid-template-columns:1fr}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
-.scope{position:relative;border-radius:var(--r);overflow:hidden;background:var(--bg);border:1px solid var(--line);aspect-ratio:16/7;max-width:100%}
+.view-labor{display:grid;grid-template-columns:minmax(0,1fr) var(--coach);min-height:0}
+.stagecol{display:flex;flex-direction:column;gap:12px;padding:14px 16px;min-height:0;overflow:auto}
+.transport{display:flex;align-items:center;gap:12px}
+.transport #play{min-width:96px}
+.scope{flex:1;height:36px;min-width:60px;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
 .scope canvas{width:100%;height:100%;display:block}
-.transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
-.btn{border:1px solid var(--line);background:var(--surface-2);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;touch-action:none;user-select:none;-webkit-user-select:none}
-.btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:110px}
-.btn.throw[data-active="true"]{background:var(--echo);color:var(--bg);border-color:var(--echo)}
-.bpm{display:flex;align-items:center;gap:8px;margin-left:auto}
-.bpm input{width:110px}
-
-.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
-.steps button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 4px;cursor:pointer;text-align:center}
-.steps button .n{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:block}
-.steps button .t{font-size:12.5px;font-weight:600;display:block;line-height:1.2}
-.steps button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.steps button[aria-pressed="true"] .n{color:var(--accent)}
-.stagecard{margin-top:14px;display:grid;gap:8px}
-.stagecard .listen{border-left:3px solid var(--echo);padding-left:10px}
-
-.grid-wrap{overflow-x:auto;margin-top:16px}
-.seq{display:grid;grid-template-columns:72px repeat(16,minmax(22px,1fr));gap:4px;min-width:460px;align-items:center}
-.seq .rowname{font-size:12.5px;font-weight:600}
-.seq button{height:26px;border-radius:5px;border:1px solid var(--line);background:transparent;cursor:pointer;padding:0}
+.grid-wrap{overflow-x:auto;overflow-y:hidden}
+.stagecol > *{flex-shrink:0}
+.seq{display:grid;grid-template-columns:64px repeat(16,minmax(20px,1fr));gap:4px;min-width:420px;align-items:center}
+.seq .rowname{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seq button{height:var(--cell);border-radius:6px;border:1px solid var(--line);background:transparent;cursor:pointer;padding:0}
 .seq button.beat{background:var(--surface-2)}
 .seq button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
-.seq button.chord[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
 .seq button.now{outline:2px solid var(--echo);outline-offset:1px}
+.seq button.hint{box-shadow:0 0 0 2px var(--hint);border-color:var(--hint)}
+.seq button[data-v="o"]{background:transparent;border:3px solid var(--ink)}
+.seq button.chord[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.seq button.off{opacity:.3}
+.seq .rowname.extra{color:var(--muted)}
+.seq button.extra[aria-pressed="true"]{background:var(--echo);border-color:var(--echo)}
+.seq button[data-v]{font-family:var(--f-mono);font-size:11px;font-weight:600;color:var(--bg)}
+.seq button[data-v="o"]{color:var(--ink)}
+.seq button.hint[data-hint]:not([data-v])::after{content:attr(data-hint);color:var(--hint);font-family:var(--f-mono);font-size:11px;font-weight:600}
 .seq .ruler{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);text-align:center}
 .seq .ruler.beat{color:var(--ink);font-weight:600;font-size:12px}
 .seq .ruler.and{color:var(--ink);font-size:12px}
-/* Tipp: zeigt in der Farbe des Tipp-Knopfs, wohin die Noten gehören */
-.seq button.hint{box-shadow:0 0 0 2px var(--hint);border-color:var(--hint)}
-.ctl.hint,.check.hint{outline:2px solid var(--hint);outline-offset:5px;border-radius:6px}
-.chip.hint,.btn.hint{box-shadow:0 0 0 2px var(--hint)}
-.btn.tip{border-color:var(--hint);color:var(--hint);background:transparent}
-.btn.tip[aria-pressed="true"]{background:var(--hint);color:var(--bg)}
-.stagecard .task{border-left:3px solid var(--accent);padding-left:10px}
-.stagecard .goal{border-left:3px solid var(--hint);padding-left:10px;font-size:14px}
-.stagecard .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn.small{padding:6px 12px;font-size:13px}
-.countguide{font-size:12.5px;color:var(--muted);margin-top:8px}
-/* Prüfen: Rückmeldung zum aktuellen Stand der Stufe */
-.feedback{padding:10px 12px;border-radius:8px;background:var(--surface-2);font-size:14px;border-left:3px solid var(--muted)}
-.feedback.ok{border-left-color:var(--good)}
-.feedback ul{margin:4px 0 0;padding-left:18px}
-.feedback li.ok{color:var(--good)}
-.steps button .n.done{color:var(--good)}
+.countguide{font-size:12px;color:var(--muted)}
 
-.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:16px}
-.group h3{margin-bottom:10px}
-.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:12px}
-.ctl label{font-size:13.5px;font-weight:500}
-.ctl output{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.ctl input[type=range],.ctl select{grid-column:1/-1;width:100%}
-.ctl .hint{grid-column:1/-1;font-size:12px;color:var(--muted)}
-input[type=range]{accent-color:var(--accent)}
-select{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:14px;color:var(--ink)}
-.toggles{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:transparent;cursor:pointer;font-size:13.5px;font-weight:500}
+/* Geräte: eine Karte pro Gerät, Farbe nach Familie */
+.controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;align-content:start}
+.controls .group{--fam:var(--fam-src);background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--fam);border-radius:var(--r);padding:10px 12px 4px;min-width:0}
+.controls .group[data-fam="mix"]{--fam:var(--fam-mix)}
+.controls .group[data-fam="filter"]{--fam:var(--fam-filter)}
+.controls .group[data-fam="fx"]{--fam:var(--fam-fx)}
+.controls .group h3{font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.controls .group h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--fam)}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:10px;padding:3px 4px;border-radius:6px}
+.ctl label,.ctl .name{font-size:13px;font-weight:600}
+.ctl output{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.ctl input[type=range],.ctl .seg{grid-column:1/-1;width:100%}
+.ctl input[type=range]{accent-color:var(--fam);margin:4px 0 0}
+.ctl .hint-text{grid-column:1/-1;font-size:11.5px;color:var(--muted);line-height:1.35}
+.ctl.hint{outline:2px solid var(--hint);outline-offset:2px}
+.mixrow{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin-bottom:6px;font-size:13px;font-weight:500}
+.mixrow button{width:32px;height:28px;border-radius:6px;border:1px solid var(--line);background:transparent;cursor:pointer;font-family:var(--f-mono);font-weight:600}
+.mixrow button.m[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.mixrow button.s[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--bg)}
+
+/* Coach: eine Stufe, vier Reiter, feste Knopfleiste */
+.coach{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;background:var(--surface);border-left:1px solid var(--line)}
+.coach .chead{padding:14px 16px 8px}
+.coach .chead h3{font-size:19px;margin-top:2px}
+.coach .ctabs{margin:0 16px 10px}
+.coach .ctabs button{font-size:12.5px;padding:5px 8px}
+.coach .ctabs .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--echo);margin-left:5px;vertical-align:2px}
+.coach .cbody{overflow:auto;padding:2px 16px 14px;min-height:0}
+.coach .pane{display:grid;gap:12px;align-content:start;font-size:14.5px}
+.coach .task{border-left:3px solid var(--accent);padding-left:10px}
+.coach .listen{border-left:3px solid var(--echo);padding-left:10px}
+.coach .goal{border-left:3px solid var(--hint);padding-left:10px;font-size:14px}
+.coach .hist{color:var(--muted)}
+.coach .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hoertest{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
+.hoertest textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+.coach .cfoot{border-top:1px solid var(--line);padding:10px 16px 14px;display:grid;gap:8px}
+.coach .cfoot .row .primary{margin-left:auto}
+.feedback{padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:13.5px;border-left:3px solid var(--muted)}
+.feedback.ok{border-left-color:var(--good)}
+.feedback.bad{border-left-color:var(--bad)}
+.feedback ul{margin:4px 0 0}
+.feedback li.ok{color:var(--good)}
+#check-out{max-height:132px;overflow:auto}
+
+/* ---------- Lese-Ansichten ---------- */
+.view-read{overflow:auto;min-height:0}
+.read{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.readfoot{margin-top:40px;font-size:12.5px;color:var(--muted)}
+
+/* ---------- Handy hochkant: Labor nur quer ---------- */
+.rotate{display:none}
+@media (orientation:portrait) and (max-width:700px){
+  .app[data-view="labor"] .rotate{display:grid;position:fixed;inset:0;z-index:20;place-content:center;justify-items:center;gap:16px;padding:32px;text-align:center;background:var(--bg)}
+  .rotate .ph{width:70px;height:120px;border:5px solid var(--line);border-radius:16px;display:grid;place-items:center;font-size:30px;color:var(--accent)}
+  .rotate p{max-width:30ch}
+  .brand .label,.steps .t{display:none}
+  .steps button[aria-pressed="true"] .t{display:inline}
+}
+/* ---------- Tablet hochkant und kleine Laptops ---------- */
+@media (max-width:1000px){
+  :root{--coach:320px}
+  .steps .t{display:none}
+  .steps button[aria-pressed="true"] .t{display:inline}
+  .brand .label{display:none}
+}
+/* ---------- Handy quer ---------- */
+@media (orientation:landscape) and (max-height:500px){
+  :root{--top:42px;--coach:290px;--cell:clamp(22px,7.2vh,30px)}
+  body{font-size:13.5px}
+  .topbar{gap:10px;padding:0 10px}
+  .brand .label{display:none}
+  .brand b{font-size:13.5px}
+  .steps .t{display:none}
+  .steps button[aria-pressed="true"] .t{display:inline}
+  .tabs button{padding:3px 8px;font-size:11.5px}
+  .stagecol{padding:8px 10px;gap:8px}
+  .transport{gap:8px}
+  .transport #play{min-width:0;padding:4px 12px;font-size:12.5px}
+  .scope{height:26px}
+  .countguide{display:none}
+  .seq{grid-template-columns:44px repeat(16,minmax(16px,1fr));gap:3px;min-width:0}
+  .seq .rowname{font-size:11px}
+  .controls{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .coach .chead{padding:8px 12px 4px}
+  .coach .chead h3{font-size:15px}
+  .coach .ctabs{margin:0 12px 6px}
+  .coach .ctabs button{font-size:11.5px;padding:3px 6px}
+  .coach .cbody{padding:2px 12px 8px}
+  .coach .pane{font-size:13px;gap:8px}
+  .coach .cfoot{padding:6px 12px 8px;gap:6px}
+  .coach .cfoot .btn{padding:4px 10px;font-size:12px}
+  #check-out{max-height:70px}
+}
+
+/* Dub-spezifisch: Spur-Schalter, Kontrollkästchen, Dub-Throw */
+.controls{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}
+.controls .ctl{margin-bottom:8px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:transparent;cursor:pointer;font-size:13px;font-weight:500}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.check{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:12px}
+.chip.hint,.btn.hint{box-shadow:0 0 0 2px var(--hint)}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;margin-bottom:10px;padding:3px 4px;border-radius:6px}
+.check input{accent-color:var(--fam)}
+.check.hint{outline:2px solid var(--hint);outline-offset:2px}
+.ctl select{grid-column:1/-1;width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;font-size:13px;color:var(--ink);margin-top:4px}
+.btn.throw{touch-action:none;user-select:none;-webkit-user-select:none}
+.btn.throw[data-active="true"]{background:var(--echo);color:var(--bg);border-color:var(--echo)}
+.bpm{display:flex;align-items:center;gap:6px}
+.bpm input{width:90px;accent-color:var(--accent)}
+.bpm output{font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.rotate .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+@media (max-width:1000px){ .bpm input{width:64px} }
+@media (orientation:landscape) and (max-height:500px){
+  .transport .btn{padding:4px 10px;font-size:12px}
+  .bpm .label{display:none}
+  .bpm input{width:56px}
+  .toggles{margin-bottom:6px}
+  .chip{padding:2px 8px;font-size:11.5px}
+}
 
 /* ---------- Zeitleiste ---------- */
 .era{margin-top:28px}
@@ -156,83 +268,72 @@ select{background:var(--surface-2);border:1px solid var(--line);border-radius:6p
 .face.back{transform:rotateY(180deg);border-color:var(--accent)}
 .face .big{font-family:var(--f-display);font-size:21px;font-weight:700;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.bar > i{transition:none}}
-footer{margin-top:40px;font-size:12.5px;color:var(--muted);max-width:70ch}
 </style>
 
-<div class="wrap">
-  <header class="top">
-    <div>
-      <span class="label">Hörlabor · Lernmodul Elektronische Musik</span>
-      <h1>Dub Techno Labor</h1>
-      <p class="muted">Ein Akkord, ein Bandecho, viel Raum. Bauen Sie den Klang in sechs Schritten selbst, hören Sie die Geschichte nach und prüfen Sie, was hängen geblieben ist.</p>
-    </div>
-    <nav class="tabs" role="tablist" aria-label="Bereiche">
-      <button role="tab" id="tab-labor" aria-controls="view-labor" aria-selected="true">Klang-Labor</button>
-      <button role="tab" id="tab-zeitleiste" aria-controls="view-zeitleiste" aria-selected="false">Zeitleiste</button>
-      <button role="tab" id="tab-quiz" aria-controls="view-quiz" aria-selected="false">Quiz &amp; Lernkarten</button>
+<div class="app" id="app" data-view="labor">
+  <header class="topbar">
+    <div class="brand"><span class="label">Synkopia · Labor</span><b>Dub Techno Labor</b></div>
+    <nav class="steps" id="steps" aria-label="Lernstufen"></nav>
+    <nav class="tabs seg" role="tablist" aria-label="Bereiche">
+      <button role="tab" id="tab-labor" aria-controls="view-labor" aria-selected="true">Labor</button>
+      <button role="tab" id="tab-zeitleiste" aria-controls="view-zeitleiste" aria-selected="false">Hörpfad</button>
+      <button role="tab" id="tab-quiz" aria-controls="view-quiz" aria-selected="false">Quiz</button>
     </nav>
   </header>
 
   <!-- ================= LABOR ================= -->
-  <section id="view-labor" role="tabpanel" aria-labelledby="tab-labor">
-    <div class="stage">
-      <div class="panel">
+  <section id="view-labor" class="view-labor" role="tabpanel" aria-labelledby="tab-labor">
+    <div class="stagecol">
+      <div class="transport">
+        <button class="btn primary" id="play">▶ Start</button>
+        <button class="btn throw" id="throw" title="Gedrückt halten: Feedback schaukelt hoch">Dub-Throw</button>
         <div class="scope"><canvas id="scope" aria-label="Wellenform des Ausgangssignals"></canvas></div>
-        <div class="transport">
-          <button class="btn primary" id="play">▶ Start</button>
-          <button class="btn throw" id="throw" title="Gedrückt halten: Feedback schaukelt hoch">Dub-Throw halten</button>
-          <div class="bpm"><label for="bpm" class="label">Tempo</label><input type="range" id="bpm" min="100" max="135" step="1" value="120"><output id="bpm-out" class="mono">120 BPM</output></div>
+        <div class="bpm"><label for="bpm" class="label">Tempo</label><input type="range" id="bpm" min="100" max="135" step="1" value="120"><output id="bpm-out">120 BPM</output></div>
+        <button class="btn ghost small" id="reset-song" title="Track löschen und bei Stufe 1 neu anfangen">↺ Neu</button>
+      </div>
+      <div class="grid-wrap"><div class="seq" id="seq" aria-label="Pattern-Raster, 16 Sechzehntel"></div></div>
+      <p class="countguide">Mitzählen: <b>1 + 2 + 3 + 4 +</b>. Die Zahlen sind die <b>Schläge</b>, das <b>+</b> ist das „und“ dazwischen (der <b>Off-Beat</b>), die Punkte sind Sechzehntel.</p>
+      <div class="controls">
+        <div class="group" data-fam="src">
+          <h3>Spuren</h3>
+          <div class="toggles" id="toggles"></div>
+          <div class="ctl"><label for="decay">Akkord-Länge</label><output id="decay-out"></output><input type="range" id="decay" min="0.06" max="0.6" step="0.01"><span class="hint-text">Kurz und gestochen klingt am typischsten.</span></div>
         </div>
-        <div class="grid-wrap"><div class="seq" id="seq" aria-label="Pattern-Raster, 16 Sechzehntel"></div></div>
-        <p class="countguide">Mitzählen: <b>1 + 2 + 3 + 4 +</b> („eins und zwei und …“). Die Zahlen sind die <b>Schläge</b> (Zählzeiten), das <b>+</b> ist das „und“ dazwischen, der <b>Off-Beat</b>. Die Punkte sind die Sechzehntel dazwischen.</p>
-      </div>
-
-      <div class="panel">
-        <span class="label">Lernstufen</span>
-        <div class="steps" id="steps"></div>
-        <div class="stagecard" id="stagecard"></div>
-      </div>
-    </div>
-
-    <div class="controls">
-      <div class="panel group">
-        <h3>Spuren</h3>
-        <div class="toggles" id="toggles"></div>
-        <div style="height:14px"></div>
-        <div class="ctl"><label for="decay">Akkord-Länge</label><output id="decay-out"></output><input type="range" id="decay" min="0.06" max="0.6" step="0.01"><span class="hint">Kurz und gestochen klingt am typischsten.</span></div>
-      </div>
-      <div class="panel group">
-        <h3>Filter</h3>
-        <div class="ctl"><label for="cutoff">Cutoff</label><output id="cutoff-out"></output><input type="range" id="cutoff" min="0" max="1" step="0.001"><span class="hint">Links dumpf, rechts hell.</span></div>
-        <div class="ctl"><label for="q">Resonanz</label><output id="q-out"></output><input type="range" id="q" min="0.5" max="14" step="0.1"></div>
-        <label class="check"><input type="checkbox" id="auto"> Filterfahrt automatisch (16 Takte)</label>
-      </div>
-      <div class="panel group">
-        <h3>Space Echo</h3>
-        <div class="ctl"><label for="send">Echo-Anteil</label><output id="send-out"></output><input type="range" id="send" min="0" max="1" step="0.01"></div>
-        <div class="ctl"><label for="fb">Feedback</label><output id="fb-out"></output><input type="range" id="fb" min="0" max="0.92" step="0.01"><span class="hint">Mehr Feedback = mehr Wiederholungen.</span></div>
-        <div class="ctl"><label for="div">Echo-Zeit</label><output id="div-out"></output>
-          <select id="div"><option value="0.5">Achtel</option><option value="0.75">punktierte Achtel</option><option value="1">Viertel</option></select></div>
-        <div class="ctl"><label for="wow">Band-Leiern</label><output id="wow-out"></output><input type="range" id="wow" min="0" max="1" step="0.01"><span class="hint">Schwankungen wie bei einem alten Tonband.</span></div>
-      </div>
-      <div class="panel group">
-        <h3>Hall</h3>
-        <div class="ctl"><label for="rev">Hall-Anteil</label><output id="rev-out"></output><input type="range" id="rev" min="0" max="1" step="0.01"></div>
-        <div class="ctl"><label for="revlen">Hall-Länge</label><output id="revlen-out"></output><input type="range" id="revlen" min="1" max="8" step="0.5"><span class="hint">Nur auf Akkord und Echo, Kick und Bass bleiben trocken.</span></div>
+        <div class="group" data-fam="filter">
+          <h3>Filter</h3>
+          <div class="ctl"><label for="cutoff">Cutoff</label><output id="cutoff-out"></output><input type="range" id="cutoff" min="0" max="1" step="0.001"><span class="hint-text">Links dumpf, rechts hell.</span></div>
+          <div class="ctl"><label for="q">Resonanz</label><output id="q-out"></output><input type="range" id="q" min="0.5" max="14" step="0.1"></div>
+          <label class="check"><input type="checkbox" id="auto"> Filterfahrt automatisch (16 Takte)</label>
+        </div>
+        <div class="group" data-fam="fx">
+          <h3>Space Echo</h3>
+          <div class="ctl"><label for="send">Echo-Anteil</label><output id="send-out"></output><input type="range" id="send" min="0" max="1" step="0.01"></div>
+          <div class="ctl"><label for="fb">Feedback</label><output id="fb-out"></output><input type="range" id="fb" min="0" max="0.92" step="0.01"><span class="hint-text">Mehr Feedback = mehr Wiederholungen.</span></div>
+          <div class="ctl"><label for="div">Echo-Zeit</label><output id="div-out"></output>
+            <select id="div"><option value="0.5">Achtel</option><option value="0.75">punktierte Achtel</option><option value="1">Viertel</option></select></div>
+          <div class="ctl"><label for="wow">Band-Leiern</label><output id="wow-out"></output><input type="range" id="wow" min="0" max="1" step="0.01"><span class="hint-text">Schwankungen wie bei einem alten Tonband.</span></div>
+        </div>
+        <div class="group" data-fam="fx">
+          <h3>Hall</h3>
+          <div class="ctl"><label for="rev">Hall-Anteil</label><output id="rev-out"></output><input type="range" id="rev" min="0" max="1" step="0.01"></div>
+          <div class="ctl"><label for="revlen">Hall-Länge</label><output id="revlen-out"></output><input type="range" id="revlen" min="1" max="8" step="0.5"><span class="hint-text">Nur auf Akkord und Echo, Kick und Bass bleiben trocken.</span></div>
+        </div>
       </div>
     </div>
+    <aside class="coach" id="stagecard" aria-label="Coach"></aside>
   </section>
 
-  <!-- ================= ZEITLEISTE ================= -->
-  <section id="view-zeitleiste" role="tabpanel" aria-labelledby="tab-zeitleiste" hidden>
+  <!-- ================= HÖRPFAD ================= -->
+  <section id="view-zeitleiste" class="view-read" role="tabpanel" aria-labelledby="tab-zeitleiste" hidden><div class="read">
     <h2>Hörpfad: von Kingston nach Berlin und weiter</h2>
-    <p class="muted" style="max-width:65ch;margin-top:6px">Hören Sie die Stationen der Reihe nach. Markieren Sie, was Sie gehört haben; der Fortschritt bleibt in diesem Browser gespeichert.</p>
+    <p class="muted" style="max-width:65ch;margin-top:6px">Hör die Stationen der Reihe nach. Markiere, was du gehört hast; der Fortschritt bleibt in diesem Browser gespeichert.</p>
     <div class="progress"><div class="bar"><i id="heard-bar"></i></div><span class="mono muted" id="heard-count"></span></div>
     <div id="timeline"></div>
-  </section>
+    <p class="readfoot">Alle Klänge entstehen im Browser. Ein Prototyp für Synkopia von Dom Scherer.</p>
+  </div></section>
 
   <!-- ================= QUIZ ================= -->
-  <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+  <section id="view-quiz" class="view-read" role="tabpanel" aria-labelledby="tab-quiz" hidden><div class="read">
     <div class="quizhead">
       <h2>Was ist hängen geblieben?</h2>
       <div class="seg" role="group" aria-label="Modus">
@@ -242,9 +343,11 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);max-width:70ch}
     </div>
     <div id="quiz" class="qbox"></div>
     <div id="cards" hidden></div>
-  </section>
+    <p class="readfoot">Alle Klänge entstehen im Browser. Ein Prototyp für Synkopia von Dom Scherer.</p>
+  </div></section>
 
-  <footer>Alle Klänge entstehen im Browser. Ein Prototyp für Synkopia von Dom Scherer.</footer>
+  <div class="rotate"><div class="ph" aria-hidden="true">↻</div><p><b>Bitte dreh dein Handy.</b> Das Labor braucht das Querformat. Hörpfad und Quiz gehen auch hochkant.</p>
+    <div class="row"><button class="btn small" data-go="zeitleiste">Zum Hörpfad</button><button class="btn small" data-go="quiz">Zum Quiz</button></div></div>
 </div>
 
 <script>
@@ -262,9 +365,11 @@ function showTab(name){
     document.getElementById("tab-"+t).setAttribute("aria-selected", t===name);
     document.getElementById("view-"+t).hidden = t!==name;
   });
+  document.getElementById("app").dataset.view = name;
   store.set("dt-tab", name);
 }
 tabs.forEach(t=>document.getElementById("tab-"+t).addEventListener("click",()=>{ showTab(t); history.replaceState(null,"","#"+t); }));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>document.getElementById("tab-"+b.dataset.go).click()));
 const fromHash = (location.hash||"").slice(1);
 showTab(tabs.includes(fromHash) ? fromHash : store.get("dt-tab","labor"));
 
@@ -311,6 +416,20 @@ const STAGES = [
    ear:"Fast nichts ändert sich und doch bleibt es spannend. Das ist Dub Techno, und es ist dein Track.",
    tip:{ctl:{auto:true, wow:0.4, send:0.65, fb:0.68, rev:0.55, revlen:6}, chips:["noise"], buttons:["throw"],
         text:"Filterfahrt an · Rauschen an · Band-Leiern 40 % · Echo 65 % · Feedback 68 % · Hall 55 %, 6 s · dann Dub-Throw halten"}}
+];
+/* Lernziele und Erfolgskriterien (LISC) je Stufe, aus docs/lisc-dub-techno.md */
+const ZIEL = [
+  {wir:"Wir lernen, wie ein gerader 4/4-Beat aufgebaut ist.", kann:["die Kick den Zählzeiten 1–4 im Raster zuordnen.","erklären, was ein Off-Beat ist.","Hi-Hats auf die Off-Beats setzen."]},
+  {wir:"Wir lernen, wie der Bass Fundament und Groove liefert.", kann:["den Bass im Mix heraushören (an/aus).","beschreiben, wie sich der Groove verändert, wenn der Bass eine Sechzehntel wandert."],
+   check:["Erklären","Verschieb den Bass um eine Sechzehntel. Beschreib in einem Satz, wie sich der Groove verändert. Danach wieder zurück."]},
+  {wir:"Wir lernen, was ein Dub-Akkord ist und warum er kurz und neben dem Schlag sitzt.", kann:["den Akkord als Moll-Septakkord benennen.","den Unterschied zwischen kurzem und langem Anschlag beschreiben.","begründen, warum er auf dem Off-Beat liegt."],
+   check:["Vergleichen","Stell die Akkord-Länge erst auf 60 ms, dann auf 500 ms. Beschreib den Unterschied. Danach wieder auf etwa 160 ms."]},
+  {wir:"Wir lernen, wie ein Delay mit Zeit und Feedback funktioniert.", kann:["Echo-Wiederholungen zählen.","die Wirkung von mehr Feedback vorhersagen und überprüfen.","erklären, warum punktierte Achtel Lücken füllen."],
+   check:["Vorhersage","Was passiert bei 90 % Feedback? Schreib es erst auf, dann teste es."]},
+  {wir:"Wir lernen, wie Hall Raum erzeugt und warum nicht alles Hall bekommt.", kann:["Hall und Echo im Blindtest unterscheiden.","erklären, warum Kick und Bass trocken bleiben."],
+   check:["Partner-Check","Dein Partner stellt Echo oder Hall ein, ohne dass du hinschaust. Bestimme, was du hörst."]},
+  {wir:"Wir lernen, wie Spannung ohne Drop durch langsame Veränderung entsteht.", kann:["eine Filterfahrt hören und beschreiben (dumpf → hell).","16 Takte mit mindestens zwei gezielten Veränderungen gestalten.","begründen, warum Dub Techno ohne Drop funktioniert."],
+   check:["Partner-Check","Spiel 30 Sekunden live. Dein Partner benennt, was sich verändert hat."]}
 ];
 let stage = Math.min(store.get("dt-stage",0), STAGES.length-1);
 let tipOn = false;
@@ -511,7 +630,8 @@ function showTip(on){
   tipOn=on;
   document.querySelectorAll(".hint").forEach(el=>el.classList.remove("hint"));
   const tb=document.getElementById("tip-btn"), goal=document.getElementById("tip-goal");
-  if(tb) tb.setAttribute("aria-pressed",on);
+  if(tb){ tb.setAttribute("aria-pressed",on); tb.textContent = on ? "Tipp aus" : "Tipp"; }
+  if(on) setPane("aufgabe");
   if(goal) goal.hidden=!on;
   if(!on) return;
   const tip=STAGES[stage].tip;
@@ -520,23 +640,48 @@ function showTip(on){
   (tip.chips||[]).forEach(k=>document.getElementById("on-"+k).classList.add("hint"));
   (tip.buttons||[]).forEach(id=>document.getElementById(id).classList.add("hint"));
 }
+function setPane(name){
+  card.querySelectorAll(".ctabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.pane===name));
+  card.querySelectorAll(".pane").forEach(p=>p.hidden = p.dataset.pane!==name);
+}
 function setStage(i){
   stage=i; const s=STAGES[i]; store.set("dt-stage",i);
   [...stepsEl.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
-  card.innerHTML=`<h3>Stufe ${i+1}: ${s.t}</h3>
-    <p class="task"><span class="label">Deine Aufgabe</span><br>${s.task}</p>
-    <div class="row"><button class="btn small" id="check-btn">Prüfen</button><button class="btn tip small" id="tip-btn" aria-pressed="false">Tipp anzeigen</button></div>
-    <div id="check-out" class="feedback" hidden></div>
-    <p class="goal" id="tip-goal" hidden><span class="label">Tipp</span><br>${s.tip.text || "Die umrandeten Felder im Raster sind die Stellen für deine Noten."}</p>
-    <p class="listen"><span class="label">Worauf achten</span><br>${s.ear}</p>
-    <div class="row">${i<STAGES.length-1?`<button class="btn primary small" id="next-stage">Weiter zu Stufe ${i+2}</button>`:""}
-      <button class="btn small" id="reset-song">Neu anfangen</button></div>`;
+  const z=ZIEL[i];
+  card.innerHTML=`<header class="chead"><span class="label">Stufe ${i+1} von ${STAGES.length}</span><h3>${s.t}</h3></header>
+    <div class="ctabs seg" role="tablist" aria-label="Coach">
+      <button role="tab" data-pane="aufgabe">Aufgabe</button>
+      <button role="tab" data-pane="hoeren">Hören${z.check ? '<span class="dot" aria-hidden="true"></span>' : ""}</button>
+      <button role="tab" data-pane="ziel">Ziel</button>
+    </div>
+    <div class="cbody">
+      <div class="pane" data-pane="aufgabe">
+        <p class="task"><span class="label">Deine Aufgabe</span><br>${s.task}</p>
+        <p class="goal" id="tip-goal" hidden><span class="label">Tipp</span><br>${s.tip.text || "Die umrandeten Felder im Raster sind die Stellen für deine Noten."}</p>
+        ${z.check ? `<p class="muted" style="font-size:13px">Im Reiter <b>Hören</b> wartet ein Auftrag: ${z.check[0]}.</p>` : ""}
+      </div>
+      <div class="pane" data-pane="hoeren" hidden>
+        <p class="listen"><span class="label">Worauf achten</span><br>${s.ear}</p>
+        ${z.check ? `<div class="hoertest"><span class="label">${z.check[0]}</span><p>${z.check[1]}</p></div>` : ""}
+      </div>
+      <div class="pane" data-pane="ziel" hidden>
+        <p><span class="label">Wir lernen</span><br>${z.wir.replace(/^Wir lernen, /,"… ")}</p>
+        <div><span class="label">Ich kann …</span><ul>${z.kann.map(k=>`<li>… ${k}</li>`).join("")}</ul></div>
+      </div>
+    </div>
+    <footer class="cfoot">
+      <div id="check-out" class="feedback" hidden></div>
+      <div class="row"><button class="btn small" id="check-btn">Prüfen</button><button class="btn small tip" id="tip-btn" aria-pressed="false">Tipp</button>
+        ${i<STAGES.length-1?`<button class="btn primary small" id="next-stage">Weiter →</button>`:""}</div>
+    </footer>`;
+  card.querySelectorAll(".ctabs button").forEach(b=>b.onclick=()=>setPane(b.dataset.pane));
+  setPane("aufgabe");
   document.getElementById("tip-btn").onclick=()=>showTip(!tipOn);
   document.getElementById("check-btn").onclick=checkStage;
   const nx=document.getElementById("next-stage"); if(nx) nx.onclick=()=>setStage(i+1);
   const rs=document.getElementById("reset-song"); let armed=false;
-  rs.onclick=()=>{ if(!armed){ armed=true; rs.textContent="Wirklich alles löschen? Nochmal klicken"; setTimeout(()=>{ armed=false; rs.textContent="Neu anfangen"; },4000); return; }
-    Object.assign(S, DEFAULTS()); save(); passed.clear(); store.set("dt-passed",[]); setStage(0); };
+  rs.onclick=()=>{ if(!armed){ armed=true; rs.textContent="Sicher? Nochmal klicken"; setTimeout(()=>{ armed=false; rs.textContent="↺ Neu"; },4000); return; }
+    rs.textContent="↺ Neu"; Object.assign(S, DEFAULTS()); save(); passed.clear(); store.set("dt-passed",[]); setStage(0); };
   showTip(false); markPassed(); syncUI(); applyAudio();
 }
 setStage(stage);
@@ -548,9 +693,8 @@ function size(){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||
 function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function idle(){
   c2.fillStyle=css("--bg"); c2.fillRect(0,0,W,H);
-  c2.strokeStyle=css("--line"); c2.lineWidth=Math.max(1,W/700); c2.beginPath(); c2.moveTo(0,H/2); c2.lineTo(W,H/2); c2.stroke();
-  c2.fillStyle=css("--muted"); c2.font=`${Math.round(H/11)}px "IBM Plex Mono", monospace`; c2.textAlign="center";
-  c2.fillText(playing?"":"Start drücken, Ton an", W/2, H/2-H/10);
+  c2.fillStyle=css("--muted"); c2.font=`${Math.round(H*0.38)}px "IBM Plex Mono", monospace`; c2.textAlign="center";
+  c2.fillText(playing?"":"Start drücken, Ton an", W/2, H*0.64);
 }
 new ResizeObserver(size).observe(cv);
 function frame(){
@@ -646,7 +790,7 @@ const quiz=document.getElementById("quiz");
 function renderQ(){
   if(qi>=order.length){
     quiz.innerHTML=`<span class="label">Ergebnis</span><p class="qtext">${score} von ${order.length} richtig</p>
-      <p class="muted">${score>=10?"Sehr gut, Sie kennen die Geschichte.":score>=6?"Solide. Ein Blick in die Zeitleiste festigt den Rest.":"Hören Sie die Zeitleiste durch und versuchen Sie es noch einmal."}</p>
+      <p class="muted">${score>=10?"Sehr gut, du kennst die Geschichte.":score>=6?"Solide. Ein Blick in den Hörpfad festigt den Rest.":"Hör den Hörpfad durch und versuch es noch einmal."}</p>
       <div class="qnav"><button class="btn primary" id="again">Neu starten</button></div>`;
     document.getElementById("again").onclick=()=>{ qi=0; score=0; order=shuffle(order); renderQ(); }; return;
   }
