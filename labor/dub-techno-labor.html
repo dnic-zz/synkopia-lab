@@ -1,7 +1,14 @@
 <html lang="de" data-theme="dark">
 <meta charset="utf-8">
 <title>Dub Techno Labor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
+<!-- Vom Home-Bildschirm gestartet: ohne Browserleisten (Vollbild) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dub Labor">
+<meta name="theme-color" content="#0f1419">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -55,7 +62,7 @@ button{font:inherit;color:inherit}
 .seg button:disabled{cursor:not-allowed;opacity:.5}
 
 /* ---------- Hülle ---------- */
-.app{height:100vh;height:100dvh;display:grid;grid-template-rows:var(--top) minmax(0,1fr);
+.app{height:100vh;height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-rows:var(--top) minmax(0,1fr);
   padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .topbar{display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--surface);min-width:0}
 .brand{display:grid;line-height:1.15;min-width:0;flex:0 1 auto}
@@ -290,6 +297,7 @@ button{font:inherit;color:inherit}
         <div class="scope"><canvas id="scope" aria-label="Wellenform des Ausgangssignals"></canvas></div>
         <div class="bpm"><label for="bpm" class="label">Tempo</label><input type="range" id="bpm" min="100" max="135" step="1" value="120"><output id="bpm-out">120 BPM</output></div>
         <button class="btn ghost small" id="reset-song" title="Track löschen und bei Stufe 1 neu anfangen">↺ Neu</button>
+        <button class="btn ghost small" id="fullscreen" title="Vollbild" aria-label="Vollbild" hidden>⛶</button>
       </div>
       <div class="grid-wrap"><div class="seq" id="seq" aria-label="Pattern-Raster, 16 Sechzehntel"></div></div>
       <p class="countguide">Mitzählen: <b>1 + 2 + 3 + 4 +</b>. Die Zahlen sind die <b>Schläge</b>, das <b>+</b> ist das „und“ dazwischen (der <b>Off-Beat</b>), die Punkte sind Sechzehntel.</p>
@@ -694,8 +702,20 @@ function css(n){ return getComputedStyle(document.documentElement).getPropertyVa
 function idle(){
   c2.fillStyle=css("--bg"); c2.fillRect(0,0,W,H);
   c2.fillStyle=css("--muted"); c2.font=`${Math.round(H*0.38)}px "IBM Plex Mono", monospace`; c2.textAlign="center";
-  c2.fillText(playing?"":"Start drücken, Ton an", W/2, H*0.64);
+  if(playing) return;
+  const msg=["Start drücken, Ton an","Ton an",""].find(m=>c2.measureText(m).width < W*0.9);
+  c2.fillText(msg, W/2, H*0.64);
 }
+/* Vollbild: Android, iPad und Laptop. iPhone kann das nicht; dort über „Zum Home-Bildschirm“. */
+(function(){
+  const fb=document.getElementById("fullscreen"), el=document.documentElement;
+  const req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req || !(document.fullscreenEnabled||document.webkitFullscreenEnabled)) return;
+  fb.hidden=false;
+  fb.onclick=()=>{ const cur=document.fullscreenElement||document.webkitFullscreenElement;
+    if(cur) (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    else { const r=req.call(el); if(r&&r.then) r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})).catch(()=>{}); } };
+})();
 new ResizeObserver(size).observe(cv);
 function frame(){
   if(ctx){
