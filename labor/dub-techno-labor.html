@@ -234,6 +234,51 @@ button{font:inherit;color:inherit}
   .controls .check{flex:0 0 auto;margin-bottom:0;font-size:12px;max-width:150px;line-height:1.25}
   .controls .toggles{flex:0 0 auto;flex-wrap:nowrap;gap:4px;margin-bottom:0}
 }
+
+/* Hörphase: vor dem Bauen den Leittrack hören und drei Vorhersagen abgeben */
+.hearpill{display:flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;border-radius:999px;padding:3px 10px 3px 4px;cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap;flex:none}
+.hearpill .n{display:grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--surface-2);color:var(--echo)}
+.hearpill .n svg{width:13px;height:13px}
+.hearpill.done .n{background:var(--echo);color:var(--bg)}
+.app[data-mode="hear"] .hearpill{border-color:var(--echo);color:var(--ink)}
+.app[data-mode="hear"] .steps button[aria-pressed="true"]{border-color:transparent;color:var(--muted)}
+.app[data-mode="hear"] .steps button[aria-pressed="true"] .n{background:var(--surface-2);color:inherit}
+.hear{display:none}
+.app[data-mode="hear"] .stagecol > :not(.hear){display:none}
+.app[data-mode="hear"] .hear{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:14px;align-items:start}
+.app[data-mode="hear"] .stagecol{overflow:auto}
+.trackcard{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--echo);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+.trackcard .sleeve{aspect-ratio:1;max-width:180px;border-radius:6px;background:
+  radial-gradient(circle at 50% 50%, var(--bg) 0 7%, transparent 7.5%),
+  repeating-radial-gradient(circle at 50% 50%, #1b2730 0 2px, #141d24 2px 4px);
+  border:1px solid var(--line);position:relative;overflow:hidden}
+.trackcard .sleeve::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--echo);opacity:.85}
+.trackcard h2{font-size:22px}
+.trackcard .meta{font-size:13px;color:var(--muted)}
+.trackcard p{font-size:14px}
+.qs{display:grid;gap:10px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:8px}
+.q .qt{font-weight:600;font-size:14.5px}
+.q .ab{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.q .ab .btn{padding:5px 12px;font-size:12.5px}
+.q .ab .btn[data-active="true"]{background:var(--echo);color:var(--bg);border-color:var(--echo)}
+.q .opts2{display:grid;gap:6px}
+.q .opts2 button{text-align:left;border:1px solid var(--line);background:transparent;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:13.5px}
+.q .opts2 button[aria-pressed="true"]{border-color:var(--echo);background:color-mix(in srgb,var(--echo) 14%,transparent)}
+.q .saved{font-size:12.5px;color:var(--echo)}
+.reveal{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+@media (max-width:1000px){ .app[data-mode="hear"] .hear{grid-template-columns:1fr} .trackcard{grid-template-columns:110px minmax(0,1fr);align-items:start} .trackcard .sleeve{grid-row:span 4} }
+@media (orientation:landscape) and (max-height:500px){
+  .hearpill{padding:2px 6px 2px 2px;font-size:11.5px}
+  .hearpill .t{display:none}
+  .app[data-mode="hear"] .hearpill .t{display:inline}
+  .trackcard{padding:10px;gap:6px;grid-template-columns:72px minmax(0,1fr)}
+  .trackcard h2{font-size:17px}
+  .trackcard p{font-size:12.5px}
+  .q{padding:8px 10px;gap:6px}
+  .q .qt{font-size:13px}
+  .q .opts2 button{padding:4px 8px;font-size:12px}
+}
 /* Dub-spezifisch: Spur-Schalter, Kontrollkästchen, Dub-Throw */
 @media (orientation:landscape) and (max-height:500px) and (max-width:800px){:root:root{--coach:256px}}
 .controls{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}
@@ -313,7 +358,7 @@ button{font:inherit;color:inherit}
 <div class="app" id="app" data-view="labor">
   <header class="topbar">
     <div class="brand"><span class="label">Synkopia · Labor</span><b>Dub Techno Labor</b></div>
-    <nav class="steps" id="steps" aria-label="Lernstufen"></nav>
+    <nav class="steps" id="steps" aria-label="Lernstufen"><button class="hearpill" id="hear-pill" title="Vorher: den Leittrack hören"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span><span class="t">Hören</span></button></nav>
     <nav class="tabs seg" role="tablist" aria-label="Bereiche">
       <button role="tab" id="tab-labor" aria-controls="view-labor" aria-selected="true">Labor</button>
       <button role="tab" id="tab-zeitleiste" aria-controls="view-zeitleiste" aria-selected="false">Hörpfad</button>
@@ -324,6 +369,7 @@ button{font:inherit;color:inherit}
   <!-- ================= LABOR ================= -->
   <section id="view-labor" class="view-labor" role="tabpanel" aria-labelledby="tab-labor">
     <div class="stagecol">
+      <div class="hear" id="hear"></div>
       <div class="transport">
         <button class="btn primary" id="play">▶ Start</button>
         <button class="btn throw" id="throw" title="Gedrückt halten: Feedback schaukelt hoch">Dub-Throw</button>
@@ -473,6 +519,25 @@ const ZIEL = [
   {wir:"Wir lernen, wie Spannung ohne Drop durch langsame Veränderung entsteht.", kann:["eine Filterfahrt hören und beschreiben (dumpf → hell).","16 Takte mit mindestens zwei gezielten Veränderungen gestalten.","begründen, warum Dub Techno ohne Drop funktioniert."],
    check:["Partner-Check","Spiel 30 Sekunden live. Dein Partner benennt, was sich verändert hat."]}
 ];
+/* Hörphase: ein einflussreicher Leittrack und drei Vorhersagen. Die Fragen werden beim Bauen aufgelöst.
+   Das Original läuft über einen offiziellen Player (Rechte); die A/B-Beispiele kommen aus der eigenen Klangmaschine. */
+const LEITTRACK = {artist:"Basic Channel", title:"Quadrant Dub", meta:"Berlin, 1993–94 · Mark Ernestus und Moritz von Oswald",
+  text:"Die beiden übertragen die Dub-Technik aus den Studios in Kingston auf Techno. Ihre frühen Platten gelten als Bauplan des Dub Techno.",
+  q:"Basic Channel Quadrant Dub"};
+const HEAR = [
+  {id:"pos", q:"Wo sitzt der Akkord: auf dem Schlag oder dazwischen?",
+   ab:[["A",{pat:{chord:[0,8]}}],["B",{pat:{chord:[6,13]}}]],
+   opts:["Auf dem Schlag, zusammen mit der Kick (wie A)","Zwischen den Schlägen (wie B)"], right:1, stage:2,
+   yes:"Genau: Der Akkord sitzt neben dem Schlag, auf dem + und kurz nach der 4.", no:"Er sitzt neben dem Schlag: auf dem + nach der 2 und kurz nach der 4. Deshalb federt der Groove."},
+  {id:"echo", q:"Was hörst du nach jedem Akkord?",
+   ab:[["A",{send:0.62, fb:0.64, rev:0}],["B",{send:0, rev:0.75, revlen:6}]],
+   opts:["Wiederholungen, die immer leiser werden (wie A)","Einen gleichmäßigen Nachhall wie in einer Halle (wie B)"], right:0, stage:3,
+   yes:"Richtig: Das Bandecho mit punktierten Achteln prägt den Klang. Hall kommt erst danach dazu.", no:"Es ist vor allem das Bandecho: Wiederholungen in punktierten Achteln. Der Hall kommt in der nächsten Stufe noch dazu."},
+  {id:"move", q:"Was passiert im Laufe der Minuten?",
+   opts:["Ein Drop, danach eine neue Melodie","Eine Stimme setzt ein","Fast nichts: Der Akkord wird langsam heller und dunkler"], right:2, stage:5,
+   yes:"Genau: Spannung ohne Drop. Die Filterfahrt öffnet und schließt den Klang ganz langsam.", no:"Es gibt keinen Drop und keinen Gesang. Fast nichts ändert sich, nur die Filterfahrt öffnet und schließt den Klang langsam."}
+];
+let hearAns = store.get("dt-hear", {});
 let stage = Math.min(store.get("dt-stage",0), STAGES.length-1);
 let tipOn = false;
 let passed = new Set(store.get("dt-passed",[]));
@@ -505,12 +570,15 @@ function checkStage(){
   });
   (tip.chips||[]).forEach(k=>{ const ok=!!S.on[k]; if(!ok) allOk=false; lines.push([ok, ok?"Rauschen ist an":"Rauschen ist noch aus"]); });
   if(allOk){ passed.add(stage); store.set("dt-passed",[...passed]); markPassed(); }
+  const hq=HEAR.find(h=>h.stage===stage), hr = allOk && hq && hearAns[hq.id]!==undefined ? hq : null;
   const out=document.getElementById("check-out");
   out.hidden=false; out.className="feedback"+(allOk?" ok":"");
   out.innerHTML = (allOk ? `<b>Alles sitzt!</b> ${stage<STAGES.length-1?`Weiter zu Stufe ${stage+2}.`:"Dein Track ist fertig. Jetzt frei weiterspielen."}` : `<b>Noch nicht ganz.</b> So sieht es gerade aus:`)
-    + `<ul>${lines.map(([ok,t])=>`<li class="${ok?"ok":""}">${ok?"✓ ":""}${t}</li>`).join("")}</ul>`;
+    + `<ul>${lines.map(([ok,t])=>`<li class="${ok?"ok":""}">${ok?"✓ ":""}${t}</li>`).join("")}</ul>`
+    + (hr ? `<div class="reveal"><span class="label">Deine Vorhersage beim Hören</span><br>„${hr.opts[hearAns[hr.id]]}“<br>${hearAns[hr.id]===hr.right?"<b>Stimmt!</b> "+hr.yes:"<b>Nicht ganz.</b> "+hr.no}</div>` : "")
+    + (allOk && stage===STAGES.length-1 ? hearSummary() : "");
 }
-function markPassed(){ [...document.getElementById("steps").children].forEach((b,j)=>{ const n=b.querySelector(".n");
+function markPassed(){ [...document.querySelectorAll("#steps button:not(.hearpill)")].forEach((b,j)=>{ const n=b.querySelector(".n");
   n.textContent = passed.has(j) ? `✓ ${j+1}` : `${j+1}`; n.classList.toggle("done",passed.has(j)); }); }
 
 /* ================= AUDIO ================= */
@@ -688,7 +756,7 @@ function setPane(name){
 }
 function setStage(i){
   stage=i; const s=STAGES[i]; store.set("dt-stage",i);
-  [...stepsEl.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+  [...stepsEl.querySelectorAll("button:not(.hearpill)")].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
   const z=ZIEL[i];
   card.innerHTML=`<header class="chead"><span class="label">Stufe ${i+1} von ${STAGES.length}</span><h3>${s.t}</h3></header>
     <div class="ctabs seg" role="tablist" aria-label="Coach">
@@ -728,6 +796,75 @@ function setStage(i){
 }
 setStage(stage);
 
+
+
+/* ================= HÖRPHASE ================= */
+const appEl=document.getElementById("app"), hearEl=document.getElementById("hear"), hearPill=document.getElementById("hear-pill");
+const BASE=()=>({bpm:120, on:{kick:true,hat:true,bass:true,chord:true,noise:false}, cutoff:0.55, q:4, decay:0.16,
+  send:0.5, fb:0.58, div:0.75, wow:0.12, rev:0.3, revlen:5, auto:false,
+  pat:{kick:[0,4,8,12], hat:[2,6,10,14], bass:[2,10], chord:[6,13]}});
+const toPat=o=>{ const r={}; Object.entries(o).forEach(([k,a])=>{ r[k]=Array(16).fill(false); a.forEach(i=>r[k][i]=true); }); return r; };
+let pv=null;
+/* Hörprobe: spielt zwei Takte mit fester Einstellung, danach gilt wieder der eigene Song */
+function preview(over, btn){
+  endPreview(true); if(playing) stop();
+  const saved=JSON.parse(JSON.stringify(S)), b=BASE();
+  Object.assign(S, b, over, {on:b.on, pat:toPat({...b.pat, ...(over.pat||{})})});
+  if(ctx) applyAudio(true);
+  btn.dataset.active="true";
+  start().then(()=>{ playBtn.textContent="▶ Start"; });
+  pv={saved, btn, t:setTimeout(()=>endPreview(false), 2*4*60/S.bpm*1000)};
+}
+function endPreview(now){
+  if(!pv) return; clearTimeout(pv.t); stop(); pv.btn.dataset.active="false";
+  Object.assign(S, pv.saved); pv=null; syncUI();
+  if(now) applyAudio(true); else setTimeout(()=>{ if(!playing) applyAudio(true); }, 2500); /* Echo und Hall ausklingen lassen */
+}
+function hearSummary(){
+  const n=HEAR.filter(h=>hearAns[h.id]===h.right).length, a=HEAR.filter(h=>hearAns[h.id]!==undefined).length;
+  return a ? `<div class="reveal"><span class="label">Rückblick Hörauftrag</span><br>Du hast ${n} von ${HEAR.length} Fragen richtig vorhergesagt. Hör dir <i>${LEITTRACK.title}</i> jetzt nochmal an: Du erkennst jeden Baustein wieder.</div>` : "";
+}
+function renderHear(){
+  const yt="https://www.youtube.com/results?search_query="+encodeURIComponent(LEITTRACK.q);
+  hearEl.innerHTML=`<div class="trackcard"><div class="sleeve" aria-hidden="true"></div>
+      <span class="label">Leittrack</span>
+      <h2>${LEITTRACK.title}</h2>
+      <span class="meta">${LEITTRACK.artist} · ${LEITTRACK.meta}</span>
+      <p>${LEITTRACK.text}</p>
+      <a class="btn" href="${yt}" target="_blank" rel="noopener" style="justify-self:start;text-decoration:none;color:var(--ink)">Auf YouTube anhören ↗</a></div>
+    <div class="qs">${HEAR.map((h,qi)=>`<div class="q" data-q="${h.id}"><span class="label">Frage ${qi+1} von ${HEAR.length}</span><span class="qt">${h.q}</span>
+      ${h.ab?`<div class="ab"><span class="muted" style="font-size:12.5px">Vergleiche:</span>${h.ab.map(([l],ai)=>`<button class="btn" data-ab="${ai}">▶ ${l}</button>`).join("")}</div>`:""}
+      <div class="opts2">${h.opts.map((o,oi)=>`<button data-o="${oi}" aria-pressed="${hearAns[h.id]===oi}">${o}</button>`).join("")}</div>
+      <span class="saved" ${hearAns[h.id]===undefined?"hidden":""}>Gemerkt. Beim Bauen findest du heraus, ob du richtig liegst.</span></div>`).join("")}</div>`;
+  hearEl.querySelectorAll(".q").forEach(qel=>{ const h=HEAR.find(x=>x.id===qel.dataset.q);
+    qel.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>{ if(b.dataset.active==="true"){ endPreview(true); return; } preview(h.ab[+b.dataset.ab][1], b); });
+    qel.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ hearAns[h.id]=+b.dataset.o; store.set("dt-hear",hearAns);
+      qel.querySelectorAll("[data-o]").forEach(x=>x.setAttribute("aria-pressed",x===b)); qel.querySelector(".saved").hidden=false; hearCoach(); });
+  });
+}
+function hearCoach(){
+  const a=HEAR.filter(h=>hearAns[h.id]!==undefined).length;
+  card.innerHTML=`<header class="chead"><span class="label">Vorher · Hören</span><h3>Erst hinhören</h3></header>
+    <div class="cbody"><div class="pane">
+      <p class="task"><span class="label">Dein Hörauftrag</span><br>Hör dir den Leittrack mindestens zwei Minuten an. Beantworte dann die drei Fragen aus dem Bauch. Bei zwei Fragen kannst du kurze Klangbeispiele A und B vergleichen.</p>
+      <p class="listen"><span class="label">Warum</span><br>Du baust diesen Klang gleich selbst nach. Ob deine Vorhersagen stimmen, erfährst du beim Bauen.</p>
+      <p class="muted" style="font-size:13px">${a} von ${HEAR.length} Fragen beantwortet.</p>
+    </div></div>
+    <footer class="cfoot"><div class="row"><button class="btn primary small" id="hear-go">${a===HEAR.length?"Zum Klanglabor →":"Weiter zum Labor →"}</button></div></footer>`;
+  card.style.gridTemplateRows="auto minmax(0,1fr) auto";
+  document.getElementById("hear-go").onclick=()=>setMode("build");
+}
+function setMode(m){
+  if(m!=="hear") endPreview(true);
+  appEl.dataset.mode=m; store.set("dt-mode",m);
+  hearPill.classList.toggle("done", HEAR.every(h=>hearAns[h.id]!==undefined));
+  if(m==="hear"){ if(playing) stop(); renderHear(); hearCoach(); }
+  else { card.style.gridTemplateRows=""; setStage(stage); }
+}
+hearPill.onclick=()=>setMode(appEl.dataset.mode==="hear"?"build":"hear");
+document.getElementById("steps").addEventListener("click",e=>{ if(e.target.closest("button:not(.hearpill)") && appEl.dataset.mode==="hear"){ card.style.gridTemplateRows=""; appEl.dataset.mode="build"; store.set("dt-mode","build"); endPreview(true); hearPill.classList.toggle("done", HEAR.every(h=>hearAns[h.id]!==undefined)); } }, true);
+/* Erster Besuch: mit dem Hören beginnen */
+setMode(store.get("dt-mode", passed.size || Object.keys(hearAns).length ? "build" : "hear"));
 
 /* ================= GERÄTE-AUSWAHL (Handy quer) ================= */
 (function(){
