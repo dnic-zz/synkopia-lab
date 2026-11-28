@@ -202,6 +202,29 @@ button{font:inherit;color:inherit}
   #check-out{max-height:70px}
 }
 
+
+/* Handy quer: Raster füllt den Platz, darunter immer nur ein Gerät, Auswahl links (wie im Layout-Vorschlag) */
+.devpick{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  .stagecol{overflow:hidden}
+  .grid-wrap{flex:1 1 auto;min-height:0;flex-shrink:1}
+  .seq{height:100%;grid-template-rows:auto repeat(4,minmax(14px,1fr))}
+  .seq button{height:auto;align-self:stretch;border-radius:5px}
+  #controls{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:stretch}
+  .devpick{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:center}
+  .devpick button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 4px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .devpick button[aria-pressed="true"]{color:var(--ink);border-color:var(--fam);box-shadow:inset 0 -2px 0 var(--fam)}
+  .devpick button.hint{border-color:var(--hint);color:var(--hint)}
+  .controls .group{display:none;padding:6px 10px 2px;border-top-width:2px}
+  .controls .group.active{display:flex;flex-wrap:nowrap;gap:0 10px;align-items:center;overflow-x:auto;scrollbar-width:none}
+  .controls .group h3,.controls .ctl .hint-text{display:none}
+  #controls .ctl{flex:1 1 0;min-width:92px;margin-bottom:4px;gap:0 8px}
+  .controls .ctl input[type=range]{margin:0}
+  .controls .ctl select{margin-top:2px;padding:2px 6px;font-size:12px}
+  .controls .ctl label{font-size:12px}
+  .controls .check{flex:0 0 auto;margin-bottom:0;font-size:12px;max-width:150px;line-height:1.25}
+  .controls .toggles{flex:0 1 210px;flex-wrap:wrap;gap:4px;margin-bottom:0}
+}
 /* Dub-spezifisch: Spur-Schalter, Kontrollkästchen, Dub-Throw */
 .controls{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}
 .controls .ctl{margin-bottom:8px}
@@ -301,7 +324,8 @@ button{font:inherit;color:inherit}
       </div>
       <div class="grid-wrap"><div class="seq" id="seq" aria-label="Pattern-Raster, 16 Sechzehntel"></div></div>
       <p class="countguide">Mitzählen: <b>1 + 2 + 3 + 4 +</b>. Die Zahlen sind die <b>Schläge</b>, das <b>+</b> ist das „und“ dazwischen (der <b>Off-Beat</b>), die Punkte sind Sechzehntel.</p>
-      <div class="controls">
+      <div class="controls" id="controls">
+        <div class="devpick" id="devpick" role="group" aria-label="Gerät wählen"></div>
         <div class="group" data-fam="src">
           <h3>Spuren</h3>
           <div class="toggles" id="toggles"></div>
@@ -693,6 +717,23 @@ function setStage(i){
   showTip(false); markPassed(); syncUI(); applyAudio();
 }
 setStage(stage);
+
+
+/* ================= GERÄTE-AUSWAHL (Handy quer) ================= */
+(function(){
+  const groups=[...document.querySelectorAll("#controls .group")], pick=document.getElementById("devpick");
+  const short={"Space Echo":"Echo"};
+  groups.forEach((g,i)=>{ const name=g.querySelector("h3").textContent;
+    const b=document.createElement("button"); b.textContent=short[name]||name; b.style.setProperty("--fam",`var(--fam-${g.dataset.fam})`);
+    b.onclick=()=>choose(i); pick.appendChild(b); });
+  function choose(i){ groups.forEach((g,j)=>g.classList.toggle("active",j===i)); [...pick.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i)); store.set("dt-dev",i); }
+  choose(Math.min(store.get("dt-dev",0),groups.length-1));
+  /* Tipp: Geräte mit Ziel-Reglern in der Auswahl markieren und das erste davon zeigen */
+  const orig=showTip;
+  showTip=function(on){ orig(on); let first=-1;
+    groups.forEach((g,i)=>{ const has=on && !!g.querySelector(".hint"); pick.children[i].classList.toggle("hint",has); if(has&&first<0) first=i; });
+    if(first>=0 && !groups[first].classList.contains("active") && !groups.some((g,i)=>g.classList.contains("active")&&pick.children[i].classList.contains("hint"))) choose(first); };
+})();
 
 /* ================= SCOPE ================= */
 const cv=document.getElementById("scope"), c2=cv.getContext("2d");
