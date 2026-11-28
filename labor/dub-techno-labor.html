@@ -212,6 +212,38 @@ button{font:inherit;color:inherit}
 }
 
 
+/* Bearbeitungsmodus: legt sich über das Labor, immer gleich aufgebaut */
+.view-labor{position:relative}
+.editor{position:absolute;inset:0;z-index:12;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);background:var(--bg)}
+.ed-strip{display:flex;flex-direction:column;gap:10px;padding:10px 12px;border-right:1px solid var(--line);min-height:0}
+.ed-top{display:flex;align-items:center;gap:10px}
+.ed-top b{font-family:var(--f-display);font-size:17px}
+.strip{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);gap:4px}
+.strip .ruler{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center}
+.strip .ruler.beat{color:var(--ink);font-weight:600}
+.strip button{border:1px solid var(--line);background:transparent;border-radius:8px;cursor:pointer;padding:0;min-height:28px}
+.strip button.beat{background:var(--surface-2)}
+.strip button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.strip button.now{outline:2px solid var(--echo);outline-offset:1px}
+.strip button.hint{box-shadow:0 0 0 2px var(--hint);border-color:var(--hint)}
+.ed-hint{font-size:12px;color:var(--muted)}
+.ed-panel{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:var(--surface)}
+.ed-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.ed-head b{font-family:var(--f-display);font-size:16px}
+.ed-body{overflow:auto;padding:10px 12px 14px;display:grid;gap:10px;align-content:start}
+.ed-body .group{--fam:var(--fam-src);display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 14px;background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--fam);border-radius:var(--r);padding:8px 10px}
+.ed-body .group[data-fam="filter"]{--fam:var(--fam-filter)} .ed-body .group[data-fam="fx"]{--fam:var(--fam-fx)}
+.ed-body .group h3{grid-column:1/-1;font-size:13px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.ed-body .ctl.wide{grid-column:1/-1}
+.ed-body .hint-text,.ed-body .edbtn2{display:none}
+.seg.wrap{flex-wrap:wrap;border-radius:12px}
+.seg.wrap button{flex:1 0 34px;padding:5px 4px}
+.ed-body .ctl{align-content:start;align-self:start}
+.ed-body .ctl:has(> .seg){grid-column:span 2}
+.ed-body .ctl:has(> .seg) .seg button{padding:5px 8px}
+.edbtn2{margin-left:auto;padding:2px 10px;font-size:12px}
+.devpick .edbtn{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:3px 6px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+
 /* Spurspalte: Lautsprecher schaltet stumm, Name wählt die Spur */
 .seq .rowname{display:flex;align-items:center;gap:2px;min-width:0}
 .seq .rowname .mute{flex:none;width:26px;height:26px;padding:3px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:6px}
@@ -245,7 +277,10 @@ button{font:inherit;color:inherit}
   .devpick .subs button.hint{color:var(--hint);box-shadow:inset 0 0 0 1px var(--hint)}
   .controls .group{display:none;padding:8px 12px;border-top-width:2px;border-bottom:0;border-radius:var(--r) var(--r) 0 0}
   .controls .group.active{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;align-content:center;overflow:auto;scrollbar-width:none;padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 6px))}
-  .controls .group h3,.controls .ctl .hint-text,.controls .long,.controls #div-out{display:none}
+  .controls .group h3,.controls .ctl .hint-text,.controls .long,.controls #div-out,#controls .ed-only{display:none!important}
+  .editor{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  .ed-strip{padding:8px 10px}
+  .ed-body{padding:8px 10px 12px;gap:8px}
   #controls .ctl{flex:1 1 0;min-width:110px;max-width:240px;margin-bottom:0;gap:2px 6px;padding:4px 4px;grid-template-columns:auto auto;justify-content:space-between}
   .controls .ctl label{font-size:12.5px;white-space:nowrap}
   .controls .ctl output{font-size:11px;white-space:nowrap}
@@ -440,8 +475,16 @@ button{font:inherit;color:inherit}
           <div class="ctl"><label for="vhat">Lautstärke</label><output id="vhat-out"></output><input type="range" id="vhat" min="0" max="1.5" step="0.01"></div></div>
         <div class="group" data-fam="src" data-track="bass"><h3>Bass</h3>
           <div class="ctl"><label for="vbass">Lautstärke</label><output id="vbass-out"></output><input type="range" id="vbass" min="0" max="1.2" step="0.01"></div></div>
+        <div class="group ed-only" data-fam="src" data-track="chord" data-sub="Ton">
+          <h3>Akkordwahl</h3>
+          <div class="ctl wide"><span class="name">Grundton</span><output id="chordname"></output><div class="seg wrap" id="seg-root"></div></div>
+          <div class="ctl"><span class="name">Art</span><span></span><div class="seg wrap" id="seg-ctype"></div></div>
+          <div class="ctl"><span class="name">Lage</span><span></span><div class="seg" id="seg-oct"></div></div>
+        </div>
         <div class="group" data-fam="filter" data-track="chord" data-sub="Klang">
-          <h3>Akkord</h3>
+          <h3>Akkord <button class="btn ghost small edbtn2" data-open="chord">⤢ Bearbeiten</button></h3>
+          <div class="ctl ed-only"><span class="name">Wellenform</span><span></span><div class="seg" id="seg-wave"></div></div>
+          <div class="ctl ed-only"><label for="detune">Verstimmung</label><output id="detune-out"></output><input type="range" id="detune" min="0" max="30" step="1"><span class="hint-text">Zwei leicht verstimmte Stimmen pro Ton klingen breiter.</span></div>
           <div class="ctl"><label for="decay">Länge</label><output id="decay-out"></output><input type="range" id="decay" min="0.06" max="0.6" step="0.01"><span class="hint-text">Kurz und gestochen klingt am typischsten.</span></div>
           <div class="ctl"><label for="cutoff">Filter</label><output id="cutoff-out"></output><input type="range" id="cutoff" min="0" max="1" step="0.001"><span class="hint-text">Links dumpf, rechts hell.</span></div>
           <div class="ctl"><label for="q">Resonanz</label><output id="q-out"></output><input type="range" id="q" min="0.5" max="14" step="0.1"></div>
@@ -464,6 +507,18 @@ button{font:inherit;color:inherit}
       </div>
     </div>
     <aside class="coach" id="stagecard" aria-label="Coach"></aside>
+    <!-- Bearbeitungsmodus: links der Spurstreifen (16 Schläge in 2 × 8), rechts alle Regler der Spur -->
+    <div class="editor" id="editor" hidden>
+      <div class="ed-strip">
+        <div class="ed-top"><button class="btn primary small" id="ed-play">▶ Start</button><b id="ed-name"></b></div>
+        <div class="strip" id="strip" aria-label="Schläge der Spur"></div>
+        <p class="ed-hint">Links setzt du die Schläge, rechts formst du den Klang.</p>
+      </div>
+      <div class="ed-panel">
+        <header class="ed-head"><b id="ed-title"></b><button class="btn primary small" id="ed-done">Fertig</button></header>
+        <div class="ed-body" id="ed-body"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ================= HÖRPFAD ================= -->
@@ -524,6 +579,7 @@ const DEFAULTS = () => ({
   bpm:120, on:{kick:true,hat:true,bass:true,chord:true,noise:false},
   cutoff:0.55, q:4, decay:0.16, send:0, fb:0.5, div:0.5, wow:0, rev:0, revlen:3, auto:false,
   vkick:1, vhat:1, vbass:1,
+  root:0, ctype:"m7", oct:0, wave:"sawtooth", detune:7,
   pat:{kick:EMPTY(), hat:EMPTY(), bass:EMPTY(), chord:EMPTY()}
 });
 const S = DEFAULTS();
@@ -643,7 +699,10 @@ function markPassed(){ [...document.querySelectorAll("#steps button:not(.hearpil
 /* ================= AUDIO ================= */
 let ctx=null, N={}, nextTime=0, step=0, bar=0, timer=null, playing=false, irLen=0;
 const queue=[];
-const CHORD=[130.81,155.56,196.00,233.08]; // C3 Es3 G3 B3
+/* Akkordwahl: Grundton (0 = C) + Intervalle der Akkordart, Lage in Oktaven. Standard c-Moll 7 (C3 Es3 G3 B3). */
+const ROOTS=["C","Cis","D","Es","E","F","Fis","G","As","A","B","H"];
+const CTYPES={m7:{n:"Moll 7",iv:[0,3,7,10]}, m:{n:"Moll",iv:[0,3,7]}, maj7:{n:"Dur 7",iv:[0,4,7,11]}, dur:{n:"Dur",iv:[0,4,7]}, sus4:{n:"Sus 4",iv:[0,5,7,10]}};
+const chordFreqs=()=>(CTYPES[S.ctype]||CTYPES.m7).iv.map(i=>130.81*Math.pow(2,(S.root+i)/12+S.oct));
 const BASSF=65.41; // C2
 
 function noiseBuffer(sec, crackle){
@@ -700,8 +759,10 @@ function env(gn,t,peak,dec){ gn.gain.setValueAtTime(0.0001,t); gn.gain.exponenti
 function kick(t){ const o=ctx.createOscillator(), gn=ctx.createGain(); o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(42,t+0.13); env(gn,t,Math.max(0.0002,0.95*S.vkick),0.42); o.connect(gn).connect(N.dry); o.start(t); o.stop(t+0.5); }
 function hat(t,open){ const s=ctx.createBufferSource(); s.buffer=N.hatBuf; const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=7500; const gn=ctx.createGain(); env(gn,t,Math.max(0.0002,0.09*S.vhat),open?0.12:0.04); s.connect(hp).connect(gn).connect(N.dry); s.start(t); s.stop(t+0.2); }
 function bass(t){ const o=ctx.createOscillator(), gn=ctx.createGain(); o.type="sine"; o.frequency.value=BASSF; gn.gain.setValueAtTime(0.0001,t); const pk=Math.max(0.0002,0.55*S.vbass); gn.gain.exponentialRampToValueAtTime(pk,t+0.01); gn.gain.setValueAtTime(pk,t+0.12); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.22); o.connect(gn).connect(N.dry); o.start(t); o.stop(t+0.25); }
-function chord(t){ const gn=ctx.createGain(); env(gn,t,0.16,S.decay); gn.connect(N.filt);
-  CHORD.forEach(f=>[-7,7].forEach(d=>{ const o=ctx.createOscillator(); o.type="sawtooth"; o.frequency.value=f; o.detune.value=d; o.connect(gn); o.start(t); o.stop(t+S.decay+0.05); })); }
+/* Gleich laut bei 3 oder 4 Tönen und bei jeder Wellenform */
+const WAVEGAIN={sawtooth:1, square:0.7, triangle:1.7};
+function chord(t){ const fs=chordFreqs(), gn=ctx.createGain(); env(gn,t,0.16*(4/fs.length)*(WAVEGAIN[S.wave]||1),S.decay); gn.connect(N.filt);
+  fs.forEach(f=>[-S.detune,S.detune].forEach(d=>{ const o=ctx.createOscillator(); o.type=S.wave; o.frequency.value=f; o.detune.value=d; o.connect(gn); o.start(t); o.stop(t+S.decay+0.05); })); }
 
 function playStep(i,t){
   if(S.on.kick && S.pat.kick[i]) kick(t);
@@ -771,13 +832,14 @@ function markNow(i){ if(nowCol===i) return; ROWS.forEach(([k])=>{ if(nowCol>=0) 
 
 /* ================= CONTROLS UI ================= */
 const fmt={
+  detune:v=>"± "+Math.round(v)+" ct",
   vkick:v=>Math.round(v*100)+" %", vhat:v=>Math.round(v*100)+" %", vbass:v=>Math.round(v*100)+" %",
   bpm:v=>v+" BPM", cutoff:v=>cutHz(v)+" Hz", q:v=>(+v).toFixed(1), decay:v=>Math.round(v*1000)+" ms",
   send:v=>Math.round(v*100)+" %", fb:v=>Math.round(v*100)+" %", wow:v=>Math.round(v*100)+" %",
   rev:v=>Math.round(v*100)+" %", revlen:v=>(+v).toFixed(1)+" s",
   div:v=>Math.round(60/S.bpm*v*1000)+" ms"
 };
-const keys=["bpm","cutoff","q","decay","send","fb","div","wow","rev","revlen","vkick","vhat","vbass"];
+const keys=["bpm","cutoff","q","decay","send","fb","div","wow","rev","revlen","vkick","vhat","vbass","detune"];
 keys.forEach(k=>{
   const el=document.getElementById(k);
   el.addEventListener("input",()=>{ S[k]=parseFloat(el.value); out(k); if(k==="bpm") out("div"); applyAudio(); save(); });
@@ -791,7 +853,25 @@ const TOG=[["noise","Rauschen"]];
 TOG.forEach(([k,n])=>{ const b=document.createElement("button"); b.className="chip"; b.id="on-"+k; b.textContent=n;
   b.addEventListener("click",()=>{ S.on[k]=!S.on[k]; b.setAttribute("aria-pressed",S.on[k]); applyAudio(); save(); }); toggles.appendChild(b); });
 
+/* Umschalter als Knopfreihen (gut zu treffen auf dem Handy) */
+const SEGS=[];
+function segCtl(id, opts, get, set){
+  const el=document.getElementById(id);
+  el.innerHTML=opts.map(([v,n])=>`<button data-v="${v}">${n}</button>`).join("");
+  el.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; set(b.dataset.v); syncSegs(); applyAudio(); save(); });
+  SEGS.push([el,get]);
+}
+function syncSegs(){
+  SEGS.forEach(([el,get])=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===String(get()))));
+  document.getElementById("chordname").textContent=`${ROOTS[S.root]} · ${CTYPES[S.ctype].n}`;
+}
+segCtl("seg-root", ROOTS.map((n,i)=>[i,n]), ()=>S.root, v=>S.root=+v);
+segCtl("seg-ctype", Object.entries(CTYPES).map(([k,c])=>[k,c.n]), ()=>S.ctype, v=>S.ctype=v);
+segCtl("seg-oct", [[-1,"tiefer"],[0,"mittel"],[1,"höher"]], ()=>S.oct, v=>S.oct=+v);
+segCtl("seg-wave", [["sawtooth","Säge"],["square","Rechteck"],["triangle","Dreieck"]], ()=>S.wave, v=>S.wave=v);
+
 function syncUI(){
+  syncSegs();
   keys.forEach(k=>{ document.getElementById(k).value=S[k]; out(k); });
   TOG.forEach(([k])=>document.getElementById("on-"+k).setAttribute("aria-pressed",S.on[k]));
   syncMute();
@@ -869,6 +949,7 @@ setStage(stage);
 /* ================= HÖRPHASE ================= */
 const appEl=document.getElementById("app"), hearEl=document.getElementById("hear"), hearPill=document.getElementById("hear-pill");
 const BASE=()=>({bpm:120, on:{kick:true,hat:true,bass:true,chord:true,noise:false}, cutoff:0.55, q:4, decay:0.16,
+  root:0, ctype:"m7", oct:0, wave:"sawtooth", detune:7,
   send:0.5, fb:0.58, div:0.75, wow:0.12, rev:0.3, revlen:5, auto:false,
   pat:{kick:[0,4,8,12], hat:[2,6,10,14], bass:[2,10], chord:[6,13]}});
 const toPat=o=>{ const r={}; Object.entries(o).forEach(([k,a])=>{ r[k]=Array(16).fill(false); a.forEach(i=>r[k][i]=true); }); return r; };
@@ -938,7 +1019,7 @@ setMode(store.get("dt-mode", passed.size || Object.keys(hearAns).length ? "build
 /* ================= RÄNDER IM QUERFORMAT =================
    iOS meldet im Querformat links und rechts den gleichen Sicherheitsabstand, die Kamera sitzt aber nur auf einer Seite.
    Auf der anderen Seite und unten (Home-Balken) reicht ein schmaler Rand: So nutzt das Labor den ganzen Bildschirm. */
-const BUILD="Stand 40";  /* bei jeder Änderung hochzählen: zeigt im Mix, welche Fassung das Handy wirklich geladen hat */
+const BUILD="Stand 41";  /* bei jeder Änderung hochzählen: zeigt im Mix, welche Fassung das Handy wirklich geladen hat */
 (function(){
   const root=document.documentElement, tag=document.getElementById("build");
   /* Auf welcher Seite sitzt die Kamera? 90° bzw. landscape-primary: links, −90° bzw. landscape-secondary: rechts */
@@ -982,7 +1063,7 @@ let pickTrack, pickRefresh;
     groups.forEach(g=>g.classList.toggle("active", g.dataset.track===sel.track && (!g.dataset.sub || g.dataset.sub===sel.sub)));
     document.querySelectorAll("#seq .rowname").forEach(r=>r.classList.toggle("sel", r.dataset.track===sel.track));
     document.querySelector("#seq .mixpick").classList.toggle("sel", sel.track==="mix");
-    pick.innerHTML=(sel.track==="chord" ? "" : `<b>${NAMES[sel.track]}</b>`)+(sel.track==="chord" ? `<div class="subs seg">${SUBS.map(s=>`<button data-sub="${s}" aria-pressed="${s===sel.sub}">${s}</button>`).join("")}</div>`:"");
+    pick.innerHTML=(sel.track==="chord" ? "" : `<b>${NAMES[sel.track]}</b>`)+(sel.track==="chord" ? `<div class="subs seg">${SUBS.map(s=>`<button data-sub="${s}" aria-pressed="${s===sel.sub}">${s}</button>`).join("")}</div><button class="edbtn" data-open="chord">⤢ Bearbeiten</button>`:"");
     pick.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>choose("chord",b.dataset.sub));
     markHints();
   }
@@ -1007,6 +1088,50 @@ let pickTrack, pickRefresh;
   render();
 })();
 
+
+/* ================= BEARBEITUNGSMODUS =================
+   „Bearbeiten“ öffnet alle Regler einer Spur in einem Fenster. Die Geräte werden dafür nur umgehängt
+   (keine Kopien), Prüfen und Tipp funktionieren also unverändert. Links bleibt der Spurstreifen spielbar. */
+(function(){
+  const ed=document.getElementById("editor"), body=document.getElementById("ed-body"), strip=document.getElementById("strip");
+  const edPlay=document.getElementById("ed-play"), NAMES={chord:"Akkord",kick:"Kick",hat:"Hi-Hat",bass:"Bass"};
+  const ORDER=["Ton","Klang","Echo","Hall"];
+  let homes=[], edCells=[], track=null;
+  function buildStrip(){
+    strip.innerHTML=""; edCells=[];
+    for(let h=0;h<2;h++){
+      for(let i=h*8;i<h*8+8;i++){ const r=document.createElement("span"); r.className="ruler"+(i%4===0?" beat":"");
+        r.textContent=i%4===0?(i/4+1):i%4===2?"+":"·"; strip.appendChild(r); }
+      for(let i=h*8;i<h*8+8;i++){ const b=document.createElement("button"); b.className=i%4===0?"beat":"";
+        b.setAttribute("aria-label",`${NAMES[track]}, ${posName(i)}`);
+        b.onclick=()=>{ cells[track][i].click(); syncStrip(); };
+        strip.appendChild(b); edCells.push(b); }
+    }
+    syncStrip();
+  }
+  function syncStrip(){ edCells.forEach((b,i)=>{ b.setAttribute("aria-pressed",!!S.pat[track][i]); b.classList.toggle("hint", cells[track][i].classList.contains("hint")); }); }
+  function open(tr){
+    track=tr; const gs=[...document.querySelectorAll(`#controls .group[data-track="${tr}"]`)];
+    homes=gs.map(g=>[g,g.parentNode,g.nextSibling]);
+    gs.sort((a,b)=>ORDER.indexOf(a.dataset.sub)-ORDER.indexOf(b.dataset.sub)).forEach(g=>body.appendChild(g));
+    document.getElementById("ed-name").textContent=NAMES[tr];
+    document.getElementById("ed-title").textContent=NAMES[tr]+" bearbeiten";
+    buildStrip(); syncSegs(); ed.hidden=false; body.scrollTop=0; syncPlay();
+  }
+  function close(){
+    homes.slice().reverse().forEach(([g,par,next])=>par.insertBefore(g,next)); homes=[];
+    ed.hidden=true; track=null; edCells=[]; pickRefresh();
+  }
+  const syncPlay=()=>{ edPlay.textContent=playBtn.textContent; };
+  new MutationObserver(syncPlay).observe(playBtn,{childList:true,characterData:true,subtree:true});
+  edPlay.onclick=()=>playBtn.click();
+  document.getElementById("ed-done").onclick=close;
+  addEventListener("keydown",e=>{ if(e.key==="Escape" && !ed.hidden) close(); });
+  document.addEventListener("click",e=>{ const b=e.target.closest("[data-open]"); if(b) open(b.dataset.open); });
+  /* Laufender Schlag auch im Streifen */
+  const origMark=markNow; markNow=function(i){ origMark(i); edCells.forEach((b,j)=>b.classList.toggle("now",j===i)); };
+  const origTip=showTip; showTip=function(on){ origTip(on); if(track) syncStrip(); };
+})();
 
 /* ================= AUFGABENLEISTE (Handy quer) ================= */
 (function(){
