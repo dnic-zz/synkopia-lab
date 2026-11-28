@@ -192,7 +192,7 @@ button{font:inherit;color:inherit}
   .steps .t{display:none}
   .steps button[aria-pressed="true"] .t{display:inline}
   .tabs button{padding:3px 8px;font-size:11.5px}
-  .stagecol{padding:8px 10px;gap:8px}
+  .stagecol{padding:8px 10px 0;gap:8px}
   .transport{gap:8px}
   .transport #play{min-width:0;padding:4px 12px;font-size:12.5px}
   .scope{height:26px}
@@ -237,14 +237,14 @@ button{font:inherit;color:inherit}
   .seq button{height:auto;align-self:stretch;border-radius:5px}
   .seq .rowname .mute{width:28px;height:28px}
   .seq .pick{font-size:12.5px;padding:2px 6px}
-  #controls{flex:none;height:86px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:stretch}
+  #controls{flex:none;min-height:86px;max-height:42vh;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px;align-items:stretch}
   .devpick{display:flex;flex-direction:column;justify-content:center;gap:3px;padding-left:4px}
   .devpick b{font-family:var(--f-display);font-size:15px}
   .devpick .subs{flex-direction:column;border-radius:10px;padding:3px;gap:2px}
   .devpick .subs button{padding:2px 6px;font-size:11.5px;border-radius:7px}
   .devpick .subs button.hint{color:var(--hint);box-shadow:inset 0 0 0 1px var(--hint)}
-  .controls .group{display:none;padding:8px 12px;border-top-width:2px}
-  .controls .group.active{display:flex;flex-wrap:nowrap;gap:0 18px;align-items:center;overflow-x:auto;scrollbar-width:none}
+  .controls .group{display:none;padding:8px 12px;border-top-width:2px;border-bottom:0;border-radius:var(--r) var(--r) 0 0}
+  .controls .group.active{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;align-content:center;overflow:auto;scrollbar-width:none;padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 6px))}
   .controls .group h3,.controls .ctl .hint-text,.controls .long,.controls #div-out{display:none}
   #controls .ctl{flex:1 1 0;min-width:110px;max-width:240px;margin-bottom:0;gap:2px 6px;padding:4px 4px;grid-template-columns:auto auto;justify-content:space-between}
   .controls .ctl label{font-size:12.5px;white-space:nowrap}
@@ -938,7 +938,7 @@ setMode(store.get("dt-mode", passed.size || Object.keys(hearAns).length ? "build
 /* ================= RÄNDER IM QUERFORMAT =================
    iOS meldet im Querformat links und rechts den gleichen Sicherheitsabstand, die Kamera sitzt aber nur auf einer Seite.
    Auf der anderen Seite und unten (Home-Balken) reicht ein schmaler Rand: So nutzt das Labor den ganzen Bildschirm. */
-const BUILD="Stand 39";  /* bei jeder Änderung hochzählen: zeigt im Mix, welche Fassung das Handy wirklich geladen hat */
+const BUILD="Stand 40";  /* bei jeder Änderung hochzählen: zeigt im Mix, welche Fassung das Handy wirklich geladen hat */
 (function(){
   const root=document.documentElement, tag=document.getElementById("build");
   /* Auf welcher Seite sitzt die Kamera? 90° bzw. landscape-primary: links, −90° bzw. landscape-secondary: rechts */
@@ -958,7 +958,7 @@ const BUILD="Stand 39";  /* bei jeder Änderung hochzählen: zeigt im Mix, welch
     ["--padL","--padR","--padB"].forEach(v=>root.style.removeProperty(v));
     if(side==="links") root.style.setProperty("--padR","12px");
     if(side==="rechts") root.style.setProperty("--padL","12px");
-    if(side) root.style.setProperty("--padB","max(4px, calc(env(safe-area-inset-bottom, 0px) - 14px))");
+    if(side) root.style.setProperty("--padB","0px");
     tag.textContent = BUILD + (side ? " · Kamera " + side : "");
   }
   addEventListener("orientationchange",()=>setTimeout(edges,60)); addEventListener("resize",edges);
