@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Techno Labor</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <!-- Als App: vom Home-Bildschirm gestartet ohne Browserleisten (Vollbild) -->
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
@@ -19,6 +19,8 @@
 <style>
 /* Wie eine App: Tippen und Halten markiert keinen Text (kein blauer Auswahlrahmen), nur Eingabefelder bleiben auswählbar */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+/* Kein Doppeltipp-Zoom: schnelles Tippen auf Knöpfe vergrößert die Seite nicht */
+html{touch-action:manipulation}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 /* Studio-Layout: fester Bildschirm ohne Seiten-Scrollen. Kopfleiste oben, links Raster und Geräte, rechts der Coach.
    Gleiche Hülle für alle Labore; Hörpfad und Quiz sind Lese-Ansichten und dürfen scrollen. */
