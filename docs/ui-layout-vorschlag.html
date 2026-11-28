@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synkopia Studio-Layout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Vorschlagsseite mit zwei lebenden Attrappen (Laptop 1280×720, Handy 390×844) und den Regeln dazu. Bewusst nur dunkel, wie die Labore. */
+:root{
+  --bg:#0e1013; --panel:#16191d; --panel-2:#1d2126; --line:#2a2f36; --ink:#e7eaee; --muted:#8d96a1;
+  --accent:#ec7a3f; --info:#6f9be0; --good:#62c48a; --hint:#e467b4; --lock:#454c55;
+  --f-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.page{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-display);font-size:clamp(28px,4.6vw,44px);margin:4px 0 8px;line-height:1.08;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:22px;margin:0 0 6px;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.lead{color:var(--muted);font-size:16px}
+section{margin-top:44px;display:grid;gap:12px}
+
+/* Drei Prinzipien */
+.principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+@media (max-width:760px){.principles{grid-template-columns:1fr}}
+.principles div{border-top:2px solid var(--accent);padding-top:10px}
+.principles b{display:block;font-family:var(--f-display);font-size:17px;margin-bottom:2px}
+.principles span{color:var(--muted);font-size:14px}
+
+/* Rahmen um die Attrappen */
+.frame-wrap{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
+.frame-wrap > .desk{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.legend b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#1a0d05;font-size:12px;margin-right:6px;font-family:var(--f-mono)}
+
+/* ===== Attrappe: gemeinsame Bausteine ===== */
+.app{background:var(--bg);color:var(--ink);font-size:14px;display:grid;height:100%;position:relative}
+.mk-btn{border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.mk-btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0d05}
+.mk-btn.tip{border-color:var(--hint);color:var(--hint);background:transparent}
+.seg{display:flex;background:var(--panel-2);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:13px;padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.badge{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#1a0d05;font:600 12px var(--f-mono);display:grid;place-items:center;z-index:5;box-shadow:0 0 0 3px var(--bg)}
+
+/* Stufenleiste */
+.stepper{display:flex;gap:4px;align-items:center}
+.stepper .s{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;font-size:12.5px;color:var(--muted);border:1px solid transparent;white-space:nowrap}
+.stepper .s i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel-2);font:500 11px var(--f-mono)}
+.stepper .s.done i{background:var(--good);color:#06210f}
+.stepper .s.now{border-color:var(--accent);color:var(--ink)}
+.stepper .s.now i{background:var(--accent);color:#1a0d05}
+
+/* Raster */
+.grid{display:grid;gap:5px;align-items:center}
+.grid .rn{font-weight:600;font-size:13px}
+.grid .rn.lock{color:var(--lock)}
+.grid .ru{font:500 11px var(--f-mono);color:var(--muted);text-align:center}
+.grid .ru.b{color:var(--ink);font-weight:600}
+.cell{aspect-ratio:1;border-radius:6px;background:var(--panel-2);border:1px solid var(--line)}
+.cell.beat{background:#23282e}
+.cell.on{background:var(--ink);border-color:var(--ink)}
+.cell.clap.on{background:var(--accent);border-color:var(--accent)}
+.cell.lock{opacity:.3}
+.cell.now{outline:2px solid var(--info);outline-offset:1px}
+.cell.hint{box-shadow:0 0 0 2px var(--hint)}
+
+/* Gerät */
+.device{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.device h4{margin:0;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.device h4 span{font:500 11px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.ctrl{display:grid;gap:4px}
+.ctrl .row{display:flex;justify-content:space-between;font-size:12.5px}
+.ctrl .row em{font-style:normal;color:var(--muted);font-family:var(--f-mono)}
+.slider{height:4px;border-radius:2px;background:var(--panel-2);position:relative}
+.slider::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--accent);border-radius:2px}
+.slider::after{content:"";position:absolute;left:var(--v);top:50%;width:12px;height:12px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.on{border-color:var(--ink);color:var(--ink)}
+.chip.lock{opacity:.45}
+
+/* Coach */
+.coach{background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:auto auto 1fr auto;min-height:0}
+.coach header{padding:14px 16px 8px}
+.coach header .eyebrow{font-size:10.5px}
+.coach header h3{margin:2px 0 0;font-family:var(--f-display);font-size:19px}
+.coach .tabs{padding:0 16px 10px}
+.coach .tabs .seg button{padding:5px 10px;font-size:12.5px}
+.coach .body{overflow:auto;padding:4px 16px 12px;min-height:0;font-size:14px;display:grid;gap:10px;align-content:start}
+.coach .body .k{font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.coach .body p{max-width:none}
+.coach .body .task{border-left:3px solid var(--accent);padding-left:10px}
+.coach .body .ear{border-left:3px solid var(--info);padding-left:10px}
+.coach .body ul{margin:0;padding-left:18px}
+.coach .body textarea{width:100%;height:64px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;padding:8px;resize:none}
+.coach footer{border-top:1px solid var(--line);padding:10px 16px 14px;display:grid;gap:8px;background:var(--panel)}
+.fb{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--panel-2);border-left:3px solid var(--good)}
+.fb b{color:var(--good)}
+.coach footer .btns{display:flex;gap:6px;align-items:center}
+.coach footer .btns .mk-btn.primary{margin-left:auto}
+
+/* ===== Laptop ===== */
+.desk .app{grid-template-rows:56px 1fr;grid-template-columns:1fr 380px}
+.desk .top{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.desk .brand{display:grid;line-height:1.15}
+.desk .brand b{font-family:var(--f-display);font-size:16px}
+.desk .brand span{font:500 10.5px var(--f-mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.desk .top .stepper{margin:0 auto}
+.desk .stage{display:grid;grid-template-rows:auto auto 1fr auto;gap:14px;padding:16px 18px;min-height:0}
+.desk .transport{display:flex;align-items:center;gap:14px}
+.desk .wave{flex:1;height:34px;border-radius:8px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.desk .wave svg{display:block;width:100%;height:100%}
+.desk .grid{grid-template-columns:70px repeat(16,1fr)}
+.desk .devices{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start}
+.desk .rack{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+
+/* ===== Handy ===== */
+.phone-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.phone-row{grid-template-columns:1fr;justify-items:center}}
+.phone{width:390px;height:844px;max-width:100%;border:10px solid #23272d;border-radius:44px;overflow:hidden;position:relative;background:var(--bg)}
+@media (max-width:430px){.phone{transform:scale(.86);transform-origin:top center;margin-bottom:-118px}}
+.phone .app{grid-template-rows:50px 44px auto auto 1fr;height:100%}
+.phone .top{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.phone .top b{font-family:var(--f-display);font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone .menu{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:16px}
+.phone .stepstrip{display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}
+.phone .dots{display:flex;gap:5px}
+.phone .dots i{width:8px;height:8px;border-radius:50%;background:var(--panel-2);display:block}
+.phone .dots i.done{background:var(--good)} .phone .dots i.now{background:var(--accent);width:22px;border-radius:4px}
+.phone .stepstrip span{font-size:13px;font-weight:600}
+.phone .gridbox{padding:12px 14px 6px;display:grid;gap:8px}
+.phone .half{display:flex;justify-content:space-between;align-items:center}
+.phone .grid{grid-template-columns:46px repeat(8,1fr)}
+.phone .devstrip{display:flex;gap:10px;overflow-x:auto;padding:6px 14px 10px;scroll-snap-type:x mandatory}
+.phone .devstrip .device{min-width:300px;scroll-snap-align:start}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.45);display:grid;grid-template-rows:auto auto 1fr auto;transition:height .3s ease;height:156px;z-index:3}
+.sheet.open{height:470px}
+.sheet .handle{display:grid;place-items:center;padding:8px 0 2px;cursor:pointer;border:0;background:transparent;width:100%}
+.sheet .handle i{width:40px;height:5px;border-radius:3px;background:var(--line);display:block}
+.sheet .peek{padding:2px 16px 8px;display:grid;gap:2px}
+.sheet .peek .eyebrow{font-size:10.5px}
+.sheet .peek b{font-size:15px}
+.sheet .more{overflow:auto;padding:0 16px;display:grid;gap:10px;align-content:start;min-height:0}
+.sheet.peek-only .more{display:none}
+.sheet footer{padding:8px 16px 14px;display:flex;gap:6px;border-top:1px solid var(--line)}
+.sheet .more .k{font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sheet .more .task{border-left:3px solid var(--accent);padding-left:10px}
+.sheet .more .ear{border-left:3px solid var(--info);padding-left:10px}
+.sheet .more ul{margin:0;padding-left:18px}
+.sheet .more p{max-width:none}
+.sheet .more textarea{width:100%;height:64px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;padding:8px;resize:none}
+.sheet footer .mk-btn.primary{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+
+
+/* ===== Handy quer (844 x 390) ===== */
+.land-scroll{overflow-x:auto;padding-bottom:4px}
+.land{width:864px;height:410px;border:10px solid #23272d;border-radius:40px;overflow:hidden;background:var(--bg)}
+.land .app{grid-template-rows:40px 1fr;grid-template-columns:1fr 290px;height:100%}
+.land .top{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 14px 0 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.land .top b{font-family:var(--f-display);font-size:14px;white-space:nowrap}
+.land .menu{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:13px}
+.land .dots{display:flex;gap:4px;margin-left:6px}
+.land .dots i{width:7px;height:7px;border-radius:50%;background:var(--panel-2);display:block}
+.land .dots i.done{background:var(--good)} .land .dots i.now{background:var(--accent);width:18px;border-radius:4px}
+.land .stepname{font-size:12.5px;font-weight:600}
+.land .spacer{flex:1}
+.land .tk{font-size:11.5px;color:var(--muted)}
+.mk-btn.sm{padding:3px 12px;font-size:12px}
+.land .stage{display:grid;grid-template-rows:auto 1fr;gap:8px;padding:10px 12px 10px 22px;min-height:0}
+.land .grid{grid-template-columns:44px repeat(16,1fr);gap:3px}
+.land .grid .rn{font-size:11.5px}
+.land .grid .ru{font-size:10px}
+.land .cell{border-radius:4px}
+.land .lrack{display:flex;gap:10px;align-items:center;min-width:0}
+.land .device.mini{padding:8px 10px;display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.land .device.mini .seg button{padding:3px 9px;font-size:11.5px}
+.land .device.mini .ctrl{flex:1;min-width:0}
+.land .device.mini .ctrl .row{font-size:11.5px}
+.land .lrack .chips{flex-direction:column;gap:4px}
+.land .lrack .chip{font-size:10.5px;padding:2px 8px}
+.land .coach header{padding:8px 12px 4px}
+.land .coach header h3{font-size:15px}
+.land .coach .tabs{padding:0 12px 6px}
+.land .coach .tabs .seg button{padding:3px 8px;font-size:11.5px}
+.land .coach .body{padding:2px 12px 8px;font-size:12.5px;gap:8px}
+.land .coach .body textarea{height:44px}
+.land .coach footer{padding:6px 12px 10px;gap:6px}
+.land .fb{font-size:11.5px;padding:5px 8px}
+.land .coach footer .mk-btn{padding:4px 11px;font-size:12px}
+.phone-notes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:600px){.phone-notes{grid-template-columns:1fr}}
+.rot .ph{width:84px;height:150px;border:6px solid #23272d;border-radius:18px;display:grid;place-items:center;background:var(--panel)}
+.rot .ph span{font-size:34px;color:var(--accent)}
+
+/* Regeln und Vergleich */
+.rules{counter-reset:r;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;list-style:none;padding:0;margin:4px 0 0}
+@media (max-width:760px){.rules{grid-template-columns:1fr}}
+.rules li{counter-increment:r;display:grid;grid-template-columns:28px 1fr;gap:4px;font-size:14.5px}
+.rules li::before{content:counter(r);font:600 12px var(--f-mono);color:var(--accent);padding-top:2px}
+.rules b{display:block}
+.rules span{color:var(--muted)}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tbody th{font-weight:600;white-space:nowrap}
+td.now{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+
+</head><body style="margin:0">
+<div class="page">
+  <span class="eyebrow">Synkopia · Vorschlag für ein einheitliches Labor-Layout</span>
+  <h1>Ein Studio-Bildschirm für alle Labore</h1>
+  <p class="lead">Heute stapelt sich alles untereinander, und man scrollt ständig zwischen Raster, Erklärung und Reglern. Der Vorschlag: ein fester Bildschirm wie in einer Musik-App, der nie scrollt. Jedes Labor liefert nur Inhalte; Aufbau und Platz der Dinge bleiben immer gleich.</p>
+
+  <div class="principles">
+    <div><b>Kein Scrollen im Labor</b><span>Das Labor füllt genau den Bildschirm, am Handy im Querformat. Nur der Text im Coach darf innen scrollen.</span></div>
+    <div><b>Feste Plätze</b><span>Oben Stufen und Abspielen, links das Raster, rechts der Coach. In jedem Labor gleich.</span></div>
+    <div><b>Nur zeigen, was jetzt zählt</b><span>Die Regler der aktuellen Stufe sind offen, alles andere wartet als kleiner Knopf.</span></div>
+  </div>
+
+  <!-- ===================== LAPTOP ===================== -->
+  <section>
+    <h2>Laptop und Tablet quer</h2>
+    <p class="lead" style="font-size:15px">Beispiel: Techno-Labor, Stufe 2 „Backbeat aus Rauschen“. Die Reiter im Coach lassen sich anklicken.</p>
+    <div class="frame-wrap" id="deskwrap">
+      <div class="desk" id="desk">
+        <div class="app">
+          <span class="badge" style="left:330px;top:16px">1</span>
+          <div class="top">
+            <div class="brand"><span>Synkopia · Labor 1</span><b>Detroit Techno &amp; Chicago House</b></div>
+            <div class="stepper">
+              <div class="s done"><i>✓</i>Puls</div>
+              <div class="s now"><i>2</i>Backbeat</div>
+              <div class="s"><i>3</i>Metall</div>
+              <div class="s"><i>4</i>Akkorde</div>
+              <div class="s"><i>5</i>Groove</div>
+              <div class="s"><i>6</i>Arrangement</div>
+            </div>
+            <div class="seg"><button aria-pressed="true">Labor</button><button aria-pressed="false">Hörpfad</button><button aria-pressed="false">Quiz</button></div>
+          </div>
+
+          <div class="stage" style="position:relative">
+            <span class="badge" style="left:-4px;top:10px">2</span>
+            <div class="transport">
+              <button class="mk-btn primary">■ Stop</button>
+              <span class="mono" style="color:var(--muted);font-size:13px">TAKT 62</span>
+              <div class="wave"><svg viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--info)" stroke-width="1.5" points="0,17 20,17 24,4 28,30 32,8 36,26 40,17 100,17 104,10 108,24 112,17 200,17 204,3 208,31 212,7 216,27 220,17 300,17 304,11 308,23 312,17 400,17"/></svg></div>
+              <span class="mono" style="color:var(--muted);font-size:13px">124 BPM</span>
+            </div>
+
+            <div class="grid" id="dgrid" style="position:relative"></div>
+
+            <div class="devices" style="position:relative">
+              <span class="badge" style="left:-14px;top:-10px">3</span>
+              <div class="device">
+                <h4>Backbeat <span>Gerät dieser Stufe</span></h4>
+                <div class="seg" style="width:max-content"><button aria-pressed="true">Clap</button><button aria-pressed="false">Snare</button></div>
+                <div class="ctrl"><div class="row">Clap-Nachhall <em>130 ms</em></div><div class="slider" style="--v:72%"></div></div>
+              </div>
+              <div class="device">
+                <h4>Kick <span>aus Stufe 1</span></h4>
+                <div class="ctrl"><div class="row">Kick-Länge <em>0,45 s</em></div><div class="slider" style="--v:40%"></div></div>
+              </div>
+            </div>
+
+            <div class="rack">
+              <span class="mono" style="font-size:11px;letter-spacing:.08em">GERÄTE</span>
+              <div class="chips"><span class="chip on">Kick</span><span class="chip on">Clap</span><span class="chip lock">Hats · ab 3</span><span class="chip lock">Akkord · ab 4</span><span class="chip">Mixer</span></div>
+            </div>
+          </div>
+
+          <aside class="coach" style="position:relative">
+            <span class="badge" style="left:-12px;top:14px">4</span>
+            <header><span class="eyebrow">Stufe 2 von 6</span><h3>Backbeat aus Rauschen</h3></header>
+            <div class="tabs"><div class="seg" id="dtabs">
+              <button aria-pressed="true" data-t="aufgabe">Aufgabe</button><button aria-pressed="false" data-t="hoeren">Hören</button><button aria-pressed="false" data-t="ziel">Ziel</button><button aria-pressed="false" data-t="mehr">Geschichte</button>
+            </div></div>
+            <div class="body" id="dbody"></div>
+            <footer style="position:relative">
+              <span class="badge" style="left:-12px;top:-6px">5</span>
+              <div class="fb"><b>Clap: 2 von 2 sitzen.</b> Clap-Nachhall: etwas weniger.</div>
+              <div class="btns"><button class="mk-btn">Prüfen</button><button class="mk-btn tip">Tipp</button><button class="mk-btn primary">Weiter →</button></div>
+            </footer>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><b>1</b>Kopfleiste: Labor, Stufen-Fortschritt, Labor/Hörpfad/Quiz</span>
+      <span><b>2</b>Abspielen und Raster, groß und immer sichtbar</span>
+      <span><b>3</b>Geräte: nur die der aktuellen Stufe offen</span>
+      <span><b>4</b>Coach: eine Stufe, vier Reiter statt langer Liste</span>
+      <span><b>5</b>Rückmeldung und Knöpfe immer an derselben Stelle</span>
+    </div>
+  </section>
+
+  <!-- ===================== HANDY QUER ===================== -->
+  <section>
+    <h2>Handy quer</h2>
+    <p class="lead" style="font-size:15px">Das Handy wird im Querformat benutzt. Dann ist es ein kleiner Laptop: alle 16 Felder auf einmal, rechts der Coach. Reiter und Knöpfe sind anklickbar.</p>
+    <div class="land-scroll">
+      <div class="land" id="land">
+        <div class="app">
+          <div class="top">
+            <span class="menu" aria-hidden="true">☰</span>
+            <b>Detroit Techno</b>
+            <div class="dots" aria-label="Stufe 2 von 6"><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i></div>
+            <span class="stepname">2 · Backbeat</span>
+            <span class="spacer"></span>
+            <span class="mono tk">T 62</span>
+            <button class="mk-btn primary sm">■</button>
+            <span class="mono tk">124</span>
+          </div>
+          <div class="stage">
+            <div class="grid" id="pgrid"></div>
+            <div class="lrack">
+              <div class="device mini">
+                <div class="seg"><button aria-pressed="true">Clap</button><button aria-pressed="false">Snare</button></div>
+                <div class="ctrl"><div class="row">Nachhall <em>130 ms</em></div><div class="slider" style="--v:72%"></div></div>
+              </div>
+              <div class="chips"><span class="chip on">Kick</span><span class="chip lock">Hats · 3</span><span class="chip">Mixer</span></div>
+            </div>
+          </div>
+          <aside class="coach">
+            <header><span class="eyebrow">Stufe 2 von 6</span><h3>Backbeat aus Rauschen</h3></header>
+            <div class="tabs"><div class="seg" id="ptabs"><button aria-pressed="true" data-t="aufgabe">Aufgabe</button><button aria-pressed="false" data-t="hoeren">Hören</button><button aria-pressed="false" data-t="ziel">Ziel</button><button aria-pressed="false" data-t="mehr">Mehr</button></div></div>
+            <div class="body" id="pbody"></div>
+            <footer>
+              <div class="fb"><b>2 von 2 sitzen.</b> Nachhall: etwas weniger.</div>
+              <div class="btns"><button class="mk-btn">Prüfen</button><button class="mk-btn tip">Tipp</button><button class="mk-btn primary">Weiter</button></div>
+            </footer>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <div class="phone-notes">
+      <div class="rot" aria-hidden="true"><div class="ph"><span>↻</span></div></div>
+      <div style="display:grid;gap:10px">
+        <p><b>Hochkant: „Bitte Handy drehen“.</b> Im Hochformat zeigt die App nur einen Hinweis mit Dreh-Symbol. Hörpfad und Quiz sind Lese-Ansichten und dürfen auch hochkant laufen.</p>
+        <p><b>Gleicher Aufbau wie am Laptop, nur dichter:</b> Abspielen und Tempo wandern in die Kopfleiste, die Stufen werden zu Punkten mit dem Namen der aktuellen Stufe, der Coach ist 290 Pixel breit.</p>
+        <p><b>Die Geräte-Regler</b> der aktuellen Stufe stehen als schmale Leiste unter dem Raster, andere Geräte als kleine Knöpfe daneben.</p>
+        <p style="color:var(--muted)">Gerechnet für ein übliches Handy quer (844 × 390 Punkte). Die Felder werden etwa 27 Punkte groß, knapp an der empfohlenen Mindestgröße für Finger (rund 44 Punkte mit Abstand). Deshalb sollte man es auf echten Schulgeräten testen; zur Not wird der Coach schmaler, und die Felder wachsen.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== REGELN ===================== -->
+  <section>
+    <h2>Regeln für jedes Labor</h2>
+    <ol class="rules">
+      <li><div><b>Eine Hülle, viele Labore</b><span>Kopfleiste, Raster, Geräte und Coach sind gemeinsamer Code. Ein Labor liefert nur seine Stil-Datei.</span></div></li>
+      <li><div><b>Der Bildschirm ist die Seite</b><span>Höhe = sichtbarer Bildschirm (100dvh). Kein Seiten-Scrollen im Labor.</span></div></li>
+      <li><div><b>Coach mit vier festen Reitern</b><span>Aufgabe · Hören · Ziel (Wir lernen, Ich kann) · Geschichte. Offen ist immer „Aufgabe“.</span></div></li>
+      <li><div><b>Feste Knopfleiste</b><span>Prüfen, Tipp, Weiter immer unten im Coach; die Rückmeldung direkt darüber.</span></div></li>
+      <li><div><b>Checks gehören zum Reiter „Hören“</b><span>Blindtest, Erklären, Vorhersage stehen dort, nicht unter der Aufgabe.</span></div></li>
+      <li><div><b>Nur aktive Spuren im Raster</b><span>Gesperrte Spuren erscheinen höchstens als graue Zeile, Geräte als Knopf „ab Stufe 3“.</span></div></li>
+      <li><div><b>Wellenform als schmaler Streifen</b><span>Sie zeigt Leben, braucht aber nur 34 Pixel Höhe statt eines großen Kastens.</span></div></li>
+      <li><div><b>Hörpfad und Quiz dürfen scrollen</b><span>Das sind Lese-Ansichten; dort ist Scrollen natürlich.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Was sich gegenüber heute ändert</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Bereich</th><th>Heute</th><th>Vorschlag</th></tr></thead>
+      <tbody>
+        <tr><th>Erklärungen</th><td class="now">Ziel, Ich kann, Aufgabe, Worauf achten, Erklären, Geschichte untereinander</td><td>Vier Reiter im Coach, immer nur einer offen</td></tr>
+        <tr><th>Regler</th><td class="now">Eigener Kasten unter allem, oft außer Sicht</td><td>Gerätekarte der Stufe direkt unter dem Raster</td></tr>
+        <tr><th>Wellenform</th><td class="now">Großer Kasten über dem Raster</td><td>Schmaler Streifen neben Start und Tempo</td></tr>
+        <tr><th>Knöpfe</th><td class="now">Prüfen und Tipp mitten im Text, Weiter ganz unten</td><td>Feste Leiste unten im Coach</td></tr>
+        <tr><th>Handy</th><td class="now">Alles untereinander, sehr langes Scrollen</td><td>Querformat mit allen 16 Feldern und Coach rechts, wie am Laptop</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* Laptop-Attrappe auf die verfügbare Breite skalieren */
+const wrap=document.getElementById("deskwrap"), desk=document.getElementById("desk");
+const fit=()=>{ desk.style.transform=`scale(${wrap.clientWidth/1280})`; };
+new ResizeObserver(fit).observe(wrap); fit();
+
+/* Raster füllen: Kick auf 1–4, Clap auf 2 und 4, gesperrte Zeilen grau */
+const ROWS=[["Kick",[0,4,8,12],"",false],["Clap",[4,12],"clap",false],["Hats",[],"",true],["Akkord",[],"",true]];
+function build(el,from,to,ruler){
+  const n=to-from; el.innerHTML="";
+  el.appendChild(document.createElement("span"));
+  for(let i=from;i<to;i++){ const r=document.createElement("span"); r.className="ru"+(i%4===0?" b":"");
+    r.textContent=i%4===0?(i/4+1):i%4===2?"+":"·"; el.appendChild(r); }
+  ROWS.forEach(([name,on,cls,lock])=>{
+    const l=document.createElement("span"); l.className="rn"+(lock?" lock":""); l.textContent=name; el.appendChild(l);
+    for(let i=from;i<to;i++){ const c=document.createElement("span");
+      c.className="cell"+(i%4===0?" beat":"")+(on.includes(i)?" on "+cls:"")+(lock?" lock":"")+(i===4&&!lock?" now":"");
+      el.appendChild(c); }
+  });
+}
+build(document.getElementById("dgrid"),0,16);
+build(document.getElementById("pgrid"),0,16);
+
+/* Coach-Inhalte (aus dem Techno-Labor, Stufe 2) */
+const C={
+  aufgabe:`<div class="task"><div class="k">Deine Aufgabe</div><p>Setze die <b>Clap</b> auf <b>Schlag 2 und 4</b>. Das ist der Backbeat, der Gegenschlag zur Kick. Vergleiche Clap und Snare und lass am Ende die Clap an. Stell den <b>Clap-Nachhall</b> auf etwa 60 ms.</p></div>`,
+  hoeren:`<div class="ear"><div class="k">Worauf achten</div><p>Die Clap ist kein einzelner Schlag: Am Anfang flattert es kurz, dann klingt ein Hauch Raum nach.</p></div><div><div class="k">Erklären</div><p>Warum klingt die Clap breiter als ein einzelner Schlag? Benutz einen Fachbegriff: Rauschen, Stoß, Nachhall.</p><textarea aria-label="Antwort" placeholder="Die Clap klingt breiter, weil …"></textarea></div>`,
+  ziel:`<div><div class="k">Wir lernen</div><p>was ein Backbeat ist und wie aus Rauschen eine Clap wird.</p></div><div><div class="k">Ich kann …</div><ul><li>die Clap auf Schlag 2 und 4 setzen</li><li>erklären, warum die Clap breit klingt</li><li>Clap und Snare am Klang unterscheiden</li></ul></div>`,
+  mehr:`<div><div class="k">Geschichte</div><p>Chicago, 1984: Frankie Knuckles im Warehouse und Ron Hardy in der Music Box mischen Drumcomputer unter Disco-Platten. Im selben Jahr erscheint Jesse Saunders’ „On &amp; On“, oft als erste House-Platte genannt.</p></div>`
+};
+function tabs(segId,bodyId){
+  const body=document.getElementById(bodyId), btns=document.querySelectorAll(`#${segId} button`);
+  const show=t=>{ btns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t)); body.innerHTML=C[t]; };
+  btns.forEach(b=>b.addEventListener("click",()=>show(b.dataset.t))); show("aufgabe");
+}
+tabs("dtabs","dbody"); tabs("ptabs","pbody");
+
+})();
+</script>
+
+</body></html>

@@ -1,6 +1,19 @@
 # Übergaben zwischen Cowork und Claude Code
 
 
+
+## 2026-11-28 · Cowork → Claude Code
+
+**Stand:** `stand-23` (UI-Layout-Vorschlag).
+
+Dominic möchte ein **einheitliches, scrollfreies Layout für alle Labore**. Vorlage: `docs/ui-layout-vorschlag.html` (klickbare Attrappen).
+
+- Laptop: Kopfleiste (Labor, Stufen-Fortschritt, Labor/Hörpfad/Quiz) · links Transport + Raster + Gerätekarte der aktuellen Stufe + Geräte-Knöpfe · rechts Coach (380 px) mit Reitern Aufgabe / Hören / Ziel / Geschichte und fester Leiste Rückmeldung + Prüfen / Tipp / Weiter.
+- Handy: **nur Querformat**, gleicher Aufbau, dichter (Coach 290 px, alle 16 Felder sichtbar). Hochkant im Labor nur Hinweis „Bitte Handy drehen“. Hörpfad und Quiz dürfen hochkant und scrollen.
+- Labor-Ansicht: Höhe = 100dvh, kein Seiten-Scrollen; nur der Coach-Inhalt scrollt intern.
+
+**Vorschlag zur Umsetzung:** Hülle (Shell) einmal als gemeinsamen Code bauen, zuerst das Techno-Labor darauf umstellen. Prüfstein: alle Stufen funktionieren wie vorher, ohne Scrollen. Auf echtem Handy quer testen (Feldgröße ca. 27 pt).
+
 ## 2026-10-21 · Cowork → Claude Code
 
 **Stand:** `stand-20` (Startseite für GitHub Pages).
