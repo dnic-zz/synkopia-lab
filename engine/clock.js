@@ -1,6 +1,9 @@
 /* Synkopia Engine · Clock
    Lookahead-Scheduler: Ein Timer weckt alle ~25 ms auf und plant alle Sechzehntel,
-   die in den nächsten ~100 ms fällig sind, auf die Uhr des AudioContext.
+   die in den nächsten ~250 ms fällig sind, auf die Uhr des AudioContext.
+   Der große Vorlauf überbrückt Ruckler, wenn Browser oder App kurz beschäftigt sind.
+   Wird die Clock trotzdem zu spät geweckt, spielt sie verpasste Schläge nicht gebündelt nach,
+   sondern überspringt sie stumm und bleibt im Raster (kein Doppeln, kein Verrutschen).
    So bleibt das Timing stabil, auch wenn der Browser kurz beschäftigt ist.
    Der Timer läuft in einem kleinen Worker, weil Browser normale Timer in Hintergrund-Tabs
    auf einmal pro Sekunde drosseln. Geht das nicht, nimmt die Clock setInterval.
@@ -27,7 +30,8 @@
     this.bpm = opts.bpm || 120;
     this.onTick = opts.onTick;          // onTick(tick, time, sixteenth)
     this.interval = opts.interval || 0.025;
-    this.lookahead = opts.lookahead || 0.1;
+    this.lookahead = opts.lookahead || 0.25;
+    this.maxLate = opts.maxLate || 0.03;   // so viel zu spät darf ein Schlag noch klingen
     this.running = false;
     this.timer = null;
     this.tick = 0;
@@ -50,11 +54,11 @@
   Clock.prototype.schedule = function(){
     if(!this.running) return;
     var now = this.ctx.currentTime, until = now + this.lookahead;
-    // War der Tab lange blockiert, nicht alle verpassten Schläge auf einmal nachholen
-    if(this.nextTime < now - 0.05) this.nextTime = now + 0.02;
     while(this.nextTime < until){
       var dur = this.sixteenth();
-      this.onTick(this.tick, this.nextTime, dur);
+      // Verpasst (mehr als maxLate zu spät): stumm weiterzählen, damit das Muster im Raster bleibt
+      var silent = this.nextTime < now - this.maxLate;
+      this.onTick(this.tick, this.nextTime, dur, silent);
       this.nextTime += dur;
       this.tick++;
     }

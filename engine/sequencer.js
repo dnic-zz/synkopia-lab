@@ -38,8 +38,14 @@
     return pos % 2 === 1 ? (2 * this.swing - 1) * sixteenth : 0;
   };
 
-  Sequencer.prototype.tick = function(tick, time, sixteenth){
+  /* silent: Schritt wurde verpasst; Position weiterzählen, aber nichts spielen */
+  Sequencer.prototype.tick = function(tick, time, sixteenth, silent){
     var pos = this.pos, self = this;
+    if(silent){
+      this.pos = (pos + 1) % Math.max(1, Math.min(this.steps, this.lastStep));
+      if(this.pos === 0) this.bar++;
+      return;
+    }
     var t = time + this.swingOffset(pos, sixteenth);
     var accent = !!this.accent[pos];
     var flam = this.flams[pos] ? this.flam : 0;
