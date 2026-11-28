@@ -23,7 +23,7 @@
   --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --r:10px; --top:56px; --coach:380px; --cell:clamp(26px, 5.6vh, 44px);
+  --r:10px; --top:56px; --coach:330px; --cell:clamp(26px, 5.6vh, 44px);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0f1419; --surface:#161d23; --surface-2:#1e2830; --ink:#dde5e8; --muted:#8c9ca4; --line:#26323b;
@@ -210,8 +210,8 @@ button{font:inherit;color:inherit}
   .grid-wrap{flex:1 1 auto;min-height:0;flex-shrink:1}
   .seq{height:100%;grid-template-rows:auto repeat(4,minmax(14px,1fr))}
   .seq button{height:auto;align-self:stretch;border-radius:5px}
-  #controls{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;align-items:stretch}
-  .devpick{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:center}
+  #controls{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:stretch}
+  .devpick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-content:center}
   .devpick button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 2px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
   .devpick button[aria-pressed="true"]{color:var(--ink);border-color:var(--fam);box-shadow:inset 0 -2px 0 var(--fam)}
   .devpick button.hint{border-color:var(--hint);color:var(--hint)}
@@ -278,6 +278,35 @@ button{font:inherit;color:inherit}
   .q{padding:8px 10px;gap:6px}
   .q .qt{font-size:13px}
   .q .opts2 button{padding:4px 8px;font-size:12px}
+}
+
+/* Handy quer: Aufgabenleiste statt Coach-Spalte. Der Coach wird zur Schublade von rechts („Mehr“). */
+.taskbar,.cclose,.hear-go2{display:none}
+.controls .group.only-phone{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  .brand{display:none}
+  .view-labor{grid-template-columns:minmax(0,1fr);position:relative}
+  .coach{position:absolute;top:0;right:0;bottom:0;width:min(340px,62vw);z-index:15;border-left:1px solid var(--line);
+    box-shadow:-12px 0 32px rgba(0,0,0,.45);transform:translateX(105%);transition:transform .22s ease;visibility:hidden}
+  .coach.open{transform:none;visibility:visible}
+  .cclose{display:grid;place-items:center;position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-size:14px}
+  .coach .chead{padding-right:44px}
+  .transport .scope,.transport .bpm,.transport #reset-song,.transport #fullscreen{display:none}
+  .taskbar{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+  .taskbar .tk{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.25;border-left:3px solid var(--accent);padding-left:8px}
+  .taskbar .tk b{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);font-weight:500;white-space:nowrap}
+  .taskbar .tk span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .taskbar.tip .tk{border-left-color:var(--hint)} .taskbar.tip .tk span{color:var(--hint)}
+  .taskbar.ok .tk{border-left-color:var(--good)} .taskbar.ok .tk span{color:var(--good)}
+  .taskbar .btn{padding:4px 10px;font-size:12px;flex:none}
+  .controls .group.only-phone.active{display:flex}
+  .controls .group.only-phone .bpm input{width:120px}
+  .controls .group.only-phone .bpm .label{display:inline}
+  .hear-go2{display:flex;justify-content:flex-end}
+  .app[data-mode="hear"] .coach{display:none}
+  .app[data-mode="hear"] .hear{grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr)}
+  .app[data-mode="hear"] .trackcard{grid-template-columns:1fr}
+  .app[data-mode="hear"] .trackcard .sleeve{display:none}
 }
 /* Dub-spezifisch: Spur-Schalter, Kontrollkästchen, Dub-Throw */
 @media (orientation:landscape) and (max-height:500px) and (max-width:800px){:root:root{--coach:256px}}
@@ -373,6 +402,9 @@ button{font:inherit;color:inherit}
       <div class="transport">
         <button class="btn primary" id="play">▶ Start</button>
         <button class="btn throw" id="throw" title="Gedrückt halten: Feedback schaukelt hoch">Dub-Throw</button>
+        <div class="taskbar" id="taskbar"><p class="tk"><b id="tk-n"></b><span id="tk-text"></span></p>
+          <button class="btn small" id="tk-check">Prüfen</button><button class="btn small tip" id="tk-tip" aria-pressed="false">Tipp</button>
+          <button class="btn primary small" id="tk-next">Weiter →</button><button class="btn ghost small" id="tk-more" aria-expanded="false">Mehr ›</button></div>
         <div class="scope"><canvas id="scope" aria-label="Wellenform des Ausgangssignals"></canvas></div>
         <div class="bpm"><label for="bpm" class="label">Tempo</label><input type="range" id="bpm" min="100" max="135" step="1" value="120"><output id="bpm-out">120 BPM</output></div>
         <button class="btn ghost small" id="reset-song" title="Track löschen und bei Stufe 1 neu anfangen">↺ Neu</button>
@@ -391,7 +423,7 @@ button{font:inherit;color:inherit}
           <h3>Filter</h3>
           <div class="ctl"><label for="cutoff">Cutoff</label><output id="cutoff-out"></output><input type="range" id="cutoff" min="0" max="1" step="0.001"><span class="hint-text">Links dumpf, rechts hell.</span></div>
           <div class="ctl"><label for="q">Resonanz</label><output id="q-out"></output><input type="range" id="q" min="0.5" max="14" step="0.1"></div>
-          <label class="check"><input type="checkbox" id="auto"> Filterfahrt<span class="long"> automatisch (16 Takte)</span></label>
+          <label class="check"><input type="checkbox" id="auto"> <span>Filterfahrt<span class="long"> automatisch (16 Takte)</span></span></label>
         </div>
         <div class="group" data-fam="fx">
           <h3>Space Echo</h3>
@@ -401,6 +433,7 @@ button{font:inherit;color:inherit}
             <select id="div"><option value="0.5">Achtel</option><option value="0.75">punktierte Achtel</option><option value="1">Viertel</option></select></div>
           <div class="ctl"><label for="wow"><span class="long">Band-</span>Leiern</label><output id="wow-out"></output><input type="range" id="wow" min="0" max="1" step="0.01"><span class="hint-text">Schwankungen wie bei einem alten Tonband.</span></div>
         </div>
+        <div class="group only-phone" data-fam="mix" id="tempo-dev"><h3>Tempo</h3></div>
         <div class="group" data-fam="fx">
           <h3>Hall</h3>
           <div class="ctl"><label for="rev"><span class="long">Hall-</span>Anteil</label><output id="rev-out"></output><input type="range" id="rev" min="0" max="1" step="0.01"></div>
@@ -538,6 +571,9 @@ const HEAR = [
    yes:"Genau: Spannung ohne Drop. Die Filterfahrt öffnet und schließt den Klang ganz langsam.", no:"Es gibt keinen Drop und keinen Gesang. Fast nichts ändert sich, nur die Filterfahrt öffnet und schließt den Klang langsam."}
 ];
 let hearAns = store.get("dt-hear", {});
+/* Kurzfassung jeder Aufgabe für die Aufgabenleiste auf dem Handy */
+const KURZ = ["Kick auf 1, 2, 3, 4 · Hi-Hat auf jedes +", "Bass auf das + nach der 1 und nach der 3", "Akkord auf das + nach der 2 und kurz nach der 4",
+  "Echo-Anteil und Feedback ca. 60 % · punktierte Achtel", "Hall-Anteil ca. 50 % · Hall-Länge ca. 5 s", "Filterfahrt, Rauschen, etwas Leiern · Dub-Throw halten"];
 let stage = Math.min(store.get("dt-stage",0), STAGES.length-1);
 let tipOn = false;
 let passed = new Set(store.get("dt-passed",[]));
@@ -758,7 +794,7 @@ function setStage(i){
   stage=i; const s=STAGES[i]; store.set("dt-stage",i);
   [...stepsEl.querySelectorAll("button:not(.hearpill)")].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
   const z=ZIEL[i];
-  card.innerHTML=`<header class="chead"><span class="label">Stufe ${i+1} von ${STAGES.length}</span><h3>${s.t}</h3></header>
+  card.innerHTML=`<button class="cclose" aria-label="Schließen" onclick="this.parentNode.classList.remove('open')">✕</button><header class="chead"><span class="label">Stufe ${i+1} von ${STAGES.length}</span><h3>${s.t}</h3></header>
     <div class="ctabs seg" role="tablist" aria-label="Coach">
       <button role="tab" data-pane="aufgabe">Aufgabe</button>
       <button role="tab" data-pane="hoeren">Hören${z.check ? '<span class="dot" aria-hidden="true"></span>' : ""}</button>
@@ -835,7 +871,8 @@ function renderHear(){
     <div class="qs">${HEAR.map((h,qi)=>`<div class="q" data-q="${h.id}"><span class="label">Frage ${qi+1} von ${HEAR.length}</span><span class="qt">${h.q}</span>
       ${h.ab?`<div class="ab"><span class="muted" style="font-size:12.5px">Vergleiche:</span>${h.ab.map(([l],ai)=>`<button class="btn" data-ab="${ai}">▶ ${l}</button>`).join("")}</div>`:""}
       <div class="opts2">${h.opts.map((o,oi)=>`<button data-o="${oi}" aria-pressed="${hearAns[h.id]===oi}">${o}</button>`).join("")}</div>
-      <span class="saved" ${hearAns[h.id]===undefined?"hidden":""}>Gemerkt. Beim Bauen findest du heraus, ob du richtig liegst.</span></div>`).join("")}</div>`;
+      <span class="saved" ${hearAns[h.id]===undefined?"hidden":""}>Gemerkt. Beim Bauen findest du heraus, ob du richtig liegst.</span></div>`).join("")}
+      <div class="hear-go2"><button class="btn primary small" onclick="document.getElementById('hear-pill').click()">Weiter zum Labor →</button></div></div>`;
   hearEl.querySelectorAll(".q").forEach(qel=>{ const h=HEAR.find(x=>x.id===qel.dataset.q);
     qel.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>{ if(b.dataset.active==="true"){ endPreview(true); return; } preview(h.ab[+b.dataset.ab][1], b); });
     qel.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ hearAns[h.id]=+b.dataset.o; store.set("dt-hear",hearAns);
@@ -880,6 +917,39 @@ setMode(store.get("dt-mode", passed.size || Object.keys(hearAns).length ? "build
   showTip=function(on){ orig(on); let first=-1;
     groups.forEach((g,i)=>{ const has=on && !!g.querySelector(".hint"); pick.children[i].classList.toggle("hint",has); if(has&&first<0) first=i; });
     if(first>=0 && !groups[first].classList.contains("active") && !groups.some((g,i)=>g.classList.contains("active")&&pick.children[i].classList.contains("hint"))) choose(first); };
+})();
+
+
+/* ================= AUFGABENLEISTE (Handy quer) ================= */
+(function(){
+  const phone=matchMedia("(orientation:landscape) and (max-height:500px)");
+  const bar=document.getElementById("taskbar"), tkText=document.getElementById("tk-text"), tkN=document.getElementById("tk-n");
+  const tkTip=document.getElementById("tk-tip"), tkNext=document.getElementById("tk-next"), tkMore=document.getElementById("tk-more");
+  const openCoach=on=>{ card.classList.toggle("open",on); tkMore.setAttribute("aria-expanded",on); };
+  function sync(state){
+    const s=STAGES[stage], tip=tipOn && s.tip.text;
+    tkN.textContent=`${stage+1}/${STAGES.length}`;
+    tkText.textContent = state==="ok" ? "Alles sitzt!" + (stage<STAGES.length-1?" Weiter zur nächsten Stufe.":" Dein Track ist fertig.") : tip ? s.tip.text : KURZ[stage];
+    bar.classList.toggle("tip", !!tip && state!=="ok"); bar.classList.toggle("ok", state==="ok");
+    tkTip.setAttribute("aria-pressed",tipOn); tkTip.textContent=tipOn?"Tipp aus":"Tipp";
+    tkNext.hidden = stage>=STAGES.length-1;
+  }
+  const origStage=setStage; setStage=function(i){ origStage(i); openCoach(false); sync(); };
+  const origTip=showTip; showTip=function(on){ origTip(on); sync(); };
+  document.getElementById("tk-check").onclick=()=>{ document.getElementById("check-btn").click();
+    const ok=document.getElementById("check-out").classList.contains("ok"); sync(ok?"ok":""); if(!ok || document.querySelector("#check-out .reveal")) openCoach(true); };
+  tkTip.onclick=()=>showTip(!tipOn);
+  tkNext.onclick=()=>{ const nx=document.getElementById("next-stage"); if(nx) nx.click(); };
+  tkMore.onclick=()=>openCoach(!card.classList.contains("open"));
+  /* Tippen neben die Schublade schließt sie, ohne dabei eine Note zu setzen */
+  let swallow=false; const col=document.querySelector(".stagecol");
+  col.addEventListener("pointerdown",e=>{ if(card.classList.contains("open") && !e.target.closest("#taskbar")){ openCoach(false); swallow=true; } });
+  col.addEventListener("click",e=>{ if(swallow){ swallow=false; e.stopPropagation(); e.preventDefault(); } }, true);
+  /* Tempo, Neu und Vollbild wandern auf dem Handy ins Gerät „Tempo“ */
+  const tempo=document.getElementById("tempo-dev"), tr=document.querySelector(".transport");
+  const movers=[document.querySelector(".transport .bpm"), document.getElementById("reset-song"), document.getElementById("fullscreen")];
+  function place(){ if(phone.matches) movers.forEach(m=>tempo.appendChild(m)); else movers.forEach(m=>tr.appendChild(m)); }
+  phone.addEventListener("change",place); place(); sync();
 })();
 
 /* ================= SCOPE ================= */
