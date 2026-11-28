@@ -12,6 +12,8 @@ Dominic möchte ein **einheitliches, scrollfreies Layout für alle Labore**. Vor
 - Handy: **nur Querformat**, gleicher Aufbau, dichter (Coach 290 px, alle 16 Felder sichtbar). Hochkant im Labor nur Hinweis „Bitte Handy drehen“. Hörpfad und Quiz dürfen hochkant und scrollen.
 - Labor-Ansicht: Höhe = 100dvh, kein Seiten-Scrollen; nur der Coach-Inhalt scrollt intern.
 
+- Geräte: festes Bedien-Vokabular mit fünf Elementen (Schieberegler als Standard, Umschalter, Fader nur im Mixer, XY-Feld, Halte-Taste). Keine Drehregler für Schüler. Schieberegler mit Wort-Enden (z. B. „dumpf ↔ hell“), Doppelklick = Standardwert, Pfeiltasten = feine Schritte. Farben nach Familie: Klangquelle, Filter, Effekt, Mix. Je Gerätekarte höchstens 3–4 Hauptregler, Rest hinter „Mehr“. Beispiele im Abschnitt „Die Geräte“ der Vorschlagsseite.
+
 **Vorschlag zur Umsetzung:** Hülle (Shell) einmal als gemeinsamen Code bauen, zuerst das Techno-Labor darauf umstellen. Prüfstein: alle Stufen funktionieren wie vorher, ohne Scrollen. Auf echtem Handy quer testen (Feldgröße ca. 27 pt).
 
 ## 2026-10-21 · Cowork → Claude Code
