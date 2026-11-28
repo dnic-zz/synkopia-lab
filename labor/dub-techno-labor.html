@@ -225,6 +225,7 @@ button{font:inherit;color:inherit}
 .seq .mixpick{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:2px 4px;align-self:end}
 .seq .pick.hint{border-color:var(--hint);color:var(--hint)}
 .devpick{display:none}
+.build{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);white-space:nowrap;margin-left:auto}
 
 /* Handy quer: flaches Raster, darunter die Klangleiste der gewählten Spur */
 @media (orientation:landscape) and (max-height:500px){
@@ -457,7 +458,7 @@ button{font:inherit;color:inherit}
           <div class="ctl"><label for="rev"><span class="long">Hall-</span>Anteil</label><output id="rev-out"></output><input type="range" id="rev" min="0" max="1" step="0.01"></div>
           <div class="ctl"><label for="revlen"><span class="long">Hall-</span>Länge</label><output id="revlen-out"></output><input type="range" id="revlen" min="1" max="8" step="0.5"><span class="hint-text">Nur auf Akkord und Echo, Kick und Bass bleiben trocken.</span></div>
         </div>
-        <div class="group" data-fam="mix" data-track="mix" id="tempo-dev"><h3>Mix</h3><div class="toggles" id="toggles"></div></div>
+        <div class="group" data-fam="mix" data-track="mix" id="tempo-dev"><h3>Mix</h3><div class="toggles" id="toggles"></div><span class="build" id="build"></span></div>
       </div>
     </div>
     <aside class="coach" id="stagecard" aria-label="Coach"></aside>
@@ -935,16 +936,32 @@ setMode(store.get("dt-mode", passed.size || Object.keys(hearAns).length ? "build
 /* ================= RÄNDER IM QUERFORMAT =================
    iOS meldet im Querformat links und rechts den gleichen Sicherheitsabstand, die Kamera sitzt aber nur auf einer Seite.
    Auf der anderen Seite und unten (Home-Balken) reicht ein schmaler Rand: So nutzt das Labor den ganzen Bildschirm. */
+const BUILD="Stand 38";  /* bei jeder Änderung hochzählen: zeigt im Mix, welche Fassung das Handy wirklich geladen hat */
 (function(){
-  const root=document.documentElement;
-  function edges(){
-    const o = typeof window.orientation==="number" ? window.orientation : (screen.orientation ? screen.orientation.angle : 0);
-    root.style.removeProperty("--padL"); root.style.removeProperty("--padR"); root.style.removeProperty("--padB");
-    if(o===90){ root.style.setProperty("--padR","12px"); }            // Kamera links
-    else if(o===-90 || o===270){ root.style.setProperty("--padL","12px"); }  // Kamera rechts
-    if(o===90 || o===-90 || o===270) root.style.setProperty("--padB","max(4px, calc(env(safe-area-inset-bottom, 0px) - 14px))");
+  const root=document.documentElement, tag=document.getElementById("build");
+  /* Auf welcher Seite sitzt die Kamera? 90° bzw. landscape-primary: links, −90° bzw. landscape-secondary: rechts */
+  function cameraSide(){
+    const w = typeof window.orientation==="number" ? window.orientation : null;
+    if(w===90) return "links"; if(w===-90) return "rechts";
+    const ty = screen.orientation && screen.orientation.type;
+    if(ty==="landscape-primary") return "links"; if(ty==="landscape-secondary") return "rechts";
+    return "";
   }
-  addEventListener("orientationchange",()=>setTimeout(edges,50)); addEventListener("resize",edges); edges();
+  /* Nur Geräte mit Aussparung haben im Querformat einen seitlichen Sicherheitsabstand */
+  const probe=document.createElement("div"); probe.style.cssText="position:absolute;visibility:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)";
+  document.body.appendChild(probe);
+  const hasInset=()=>parseFloat(getComputedStyle(probe).paddingLeft)+parseFloat(getComputedStyle(probe).paddingRight)>0;
+  function edges(){
+    const side=hasInset() ? cameraSide() : "";
+    ["--padL","--padR","--padB"].forEach(v=>root.style.removeProperty(v));
+    if(side==="links") root.style.setProperty("--padR","12px");
+    if(side==="rechts") root.style.setProperty("--padL","12px");
+    if(side) root.style.setProperty("--padB","max(4px, calc(env(safe-area-inset-bottom, 0px) - 14px))");
+    tag.textContent = BUILD + (side ? " · Kamera " + side : "");
+  }
+  addEventListener("orientationchange",()=>setTimeout(edges,60)); addEventListener("resize",edges);
+  if(screen.orientation) screen.orientation.addEventListener("change",edges);
+  edges();
 })();
 
 /* ================= SPUR WÄHLEN, DANN FORMEN =================

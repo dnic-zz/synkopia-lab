@@ -4,9 +4,15 @@
    Dieses Skript zeigt im Browser einmalig einen kurzen Hinweis, wie das geht:
    - iPhone/iPad (Safari): Teilen → „Zum Home-Bildschirm“
    - Android (Chrome): Knopf „Installieren“, sobald der Browser es anbietet
-   Als App gestartet oder nach „Schließen“ erscheint der Hinweis nicht mehr. */
+   Als App gestartet oder nach „Schließen“ erscheint der Hinweis nicht mehr.
+   Außerdem meldet es den Service Worker an. */
 (function(){
   "use strict";
+  /* Service Worker (sw.js im Hauptordner): lädt immer die neueste Fassung, offline die zuletzt geladene */
+  if("serviceWorker" in navigator && location.protocol === "https:"){
+    var base = document.currentScript ? new URL("../", document.currentScript.src) : new URL("/", location.href);
+    navigator.serviceWorker.register(new URL("sw.js", base).href, { scope: base.pathname }).catch(function(){});
+  }
   var KEY = "synkopia-pwa-hint";
   var standalone = window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true;
   if(standalone) return;
